@@ -38,9 +38,11 @@ from a2ui.basic_catalog.provider import BasicCatalog
 from a2ui.schema.manager import A2uiSchemaManager
 from app.a2ui_utils import a2ui_callback
 
-PROJECT_ID = "your-gcp-project-id"
-BUCKET_NAME = "your-gcp-project-id-static-assets-bucket"
-AGENT_ENGINE_RESOURCE_NAME = "projects/000000000000/locations/us-east1/reasoningEngines/0000000000000000000"
+import os
+
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "your-gcp-project-id")
+BUCKET_NAME = os.environ.get("GCS_BUCKET_NAME", f"{PROJECT_ID}-static-assets-bucket")
+AGENT_ENGINE_RESOURCE_NAME = os.environ.get("AGENT_ENGINE_RESOURCE_NAME", "projects/000000000000/locations/us-east1/reasoningEngines/0000000000000000000")
 MODEL = "gemini-3.6-flash"
 
 sandbox_code_executor = AgentEngineSandboxCodeExecutor(

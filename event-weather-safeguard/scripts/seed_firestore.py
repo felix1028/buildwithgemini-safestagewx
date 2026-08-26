@@ -3,8 +3,10 @@
 import datetime
 from google.cloud import firestore
 
-# Hardcoded project ID as string for Firestore client
-PROJECT_ID = "your-gcp-project-id"
+import os
+
+# Read project ID dynamically from the environment
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "your-gcp-project-id")
 
 
 def seed_events():
