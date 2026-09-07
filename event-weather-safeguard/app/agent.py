@@ -43,7 +43,7 @@ import os
 PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "your-gcp-project-id")
 BUCKET_NAME = os.environ.get("GCS_BUCKET_NAME", f"{PROJECT_ID}-static-assets-bucket")
 AGENT_ENGINE_RESOURCE_NAME = os.environ.get("AGENT_ENGINE_RESOURCE_NAME", "projects/000000000000/locations/us-east1/reasoningEngines/0000000000000000000")
-MODEL = "gemini-3.6-flash"
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 
 sandbox_code_executor = AgentEngineSandboxCodeExecutor(
     agent_engine_resource_name=AGENT_ENGINE_RESOURCE_NAME
