@@ -8,7 +8,7 @@ This file contains key environment and Git authentication instructions for Antig
     *   Name: `felix1028`
     *   Email: `felix1028@users.noreply.github.com`
 *   **Authentication Method**: SSH key-based authentication (`git@github.com:felix1028/buildwithgemini-safestagewx.git`).
-    *   The SSH private key is located at `~/.ssh/id_rsa` on `local workstation`.
+    *   The SSH private key is configured on this machine (`~/.ssh/id_rsa`).
     *   Always use the SSH remote URL (`git@github...`) for git pushes rather than HTTPS.
 
 ## Project Running Details
