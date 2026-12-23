@@ -16,7 +16,7 @@
 
 Serves the mobile-first SafeStageWX web interface, cached NOAA/NWS & climatology
 API endpoints, and the in-process Google ADK Gemini Safety Assistant from a single
-container (ready for Hugging Face Spaces, Render, Cloud Run, or local dev).
+container (ready for Render Free Web Service, Docker, or local dev).
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ MAX_SESSION_TURNS = 12
 _ACTIVE_SESSIONS: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
 _SESSION_LOCK = asyncio.Lock()
 
-# Hugging Face Spaces iframe-compatible CSP.
+# Strict Content Security Policy (served directly on Render; disallow external framing).
 CSP_HEADER = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
@@ -118,7 +118,7 @@ CSP_HEADER = (
     "img-src 'self' data: blob:; "
     "connect-src 'self'; "
     "frame-src https://www.rainviewer.com https://www.openstreetmap.org; "
-    "frame-ancestors 'self' https://huggingface.co https://*.hf.space; "
+    "frame-ancestors 'self'; "
     "object-src 'none'; "
     "base-uri 'self'; "
     "form-action 'self'"
@@ -178,7 +178,7 @@ def _geocode_cache_set(key: str, value: dict[str, Any]) -> None:
 
 
 def _client_ip(request: Request) -> str:
-    """Extracts client IP using the rightmost X-Forwarded-For hop (proxy-safe)."""
+    """Extracts client IP using the rightmost X-Forwarded-For hop (Render/reverse-proxy safe)."""
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
@@ -488,7 +488,7 @@ async def chat(req: Request, payload: ChatRequest):
                         "kind": "text",
                         "text": (
                             "⚠️ **AI Assistant Setup Needed:** Add your free Google AI Studio "
-                            "`GEMINI_API_KEY` as a Space Secret (Settings → Variables and secrets → New secret) "
+                            "`GEMINI_API_KEY` environment variable (e.g., in Render Dashboard → Environment) "
                             "to enable the AI Safety Assistant. All live NWS alerts, radar, climatology, "
                             "and evacuation tools continue to work without a key."
                         ),
@@ -1123,4 +1123,4 @@ if os.path.isdir(STATIC_DIR):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 7860)))
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))

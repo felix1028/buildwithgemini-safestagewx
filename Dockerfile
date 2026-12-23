@@ -1,11 +1,11 @@
-# Hugging Face Spaces (and Render / Cloud Run) single-container build for SafeStageWX.
-# Runs as non-root UID 1000 on port 7860 with zero GCP/Vertex AI billing dependencies.
+# Render Free Web Service (512 MB RAM) and portable single-container build for SafeStageWX.
+# Runs as non-root UID 1000 on port 10000 (or $PORT) with zero GCP/Vertex AI billing dependencies.
 FROM python:3.11.11-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PORT=7860 \
+    PORT=10000 \
     GOOGLE_GENAI_USE_VERTEXAI=FALSE \
     GEMINI_MODEL=gemini-3.5-flash-lite \
     SQLITE_DB_PATH=/home/user/data/safestagewx_events.db
@@ -25,6 +25,6 @@ COPY event-weather-safeguard/frontend/static ./frontend/static
 
 USER user
 
-EXPOSE 7860
+EXPOSE 10000
 
-CMD ["sh", "-c", "exec uvicorn app.fast_api_app:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --limit-concurrency 64"]
+CMD ["sh", "-c", "exec uvicorn app.fast_api_app:app --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --limit-concurrency 32"]

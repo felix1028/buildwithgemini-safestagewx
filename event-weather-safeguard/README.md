@@ -35,7 +35,7 @@ Outdoor venue operators, event directors, and emergency managers face severe wea
 
 ## 🧱 Zero-Cost Single-Container Architecture
 
-SafeStageWX runs in one lean, hardened container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `7860`) designed for **Hugging Face Spaces (Free CPU Basic)** and local development:
+SafeStageWX runs in one lean, hardened container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `10000`, tuned for 512 MB RAM) designed for **Render Free Web Service ($0/month)** and local development:
 
 | Layer | Technology & Integration |
 |---|---|
@@ -43,8 +43,8 @@ SafeStageWX runs in one lean, hardened container (`python:3.11.11-slim-bookworm`
 | 🤖 **AI Orchestration** | **Google Agent Development Kit (ADK)** (`app/agent.py`) calling **Google AI Studio** (`GEMINI_API_KEY`, default `gemini-3.5-flash-lite`, `GOOGLE_GENAI_USE_VERTEXAI=FALSE`). |
 | 🌦️ **NOAA / NWS Feeds** | Live alerts, point forecasts, Area Forecast Discussions (AFD), Hazardous Weather Outlooks (HWO), SPC Mesoscale Discussions, and CPC ENSO status. |
 | 📊 **Climatology & Geocoding** | **Open-Meteo** 15-year historical archive (`app/climatology.py`) and geocoding APIs. |
-| 🗄️ **Persistence** | Local **SQLite** database (`/home/user/data/safestagewx_events.db` in Docker; ephemeral on free Spaces) plus client-side `localStorage`. |
-| 🐳 **Hosting** | **Hugging Face Spaces (Docker)** — see [DEPLOY_FREE_HF.md](../DEPLOY_FREE_HF.md). |
+| 🗄️ **Persistence** | Local **SQLite** database (`/home/user/data/safestagewx_events.db` in Docker; ephemeral on Render Free Web Service) plus client-side `localStorage`. |
+| 🐳 **Hosting** | **Render Free Web Service (Docker)** via [`render.yaml`](../render.yaml) — see [DEPLOY_FREE_RENDER.md](../DEPLOY_FREE_RENDER.md). |
 
 ---
 
@@ -104,11 +104,11 @@ cp .env.example .env
 # Edit .env and set GEMINI_API_KEY=your-free-google-ai-studio-key
 
 # 2. Run locally with uv
-uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 7860
-# Open http://localhost:7860
+uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 10000
+# Open http://localhost:10000
 ```
 
-- 📖 **Free Hugging Face Spaces Deployment Guide**: [DEPLOY_FREE_HF.md](../DEPLOY_FREE_HF.md)
+- 🚀 **One-Click Deploy Free on Render ($0/month)**: [Deploy to Render](https://render.com/deploy?repo=https://github.com/felix1028/buildwithgemini-safestagewx) — see [DEPLOY_FREE_RENDER.md](../DEPLOY_FREE_RENDER.md)
 - 🐙 **GitHub Repository**: [https://github.com/felix1028/buildwithgemini-safestagewx](https://github.com/felix1028/buildwithgemini-safestagewx)
 - 🎥 **Demo Recording**: [demo_video.webm](../demo_video.webm) | [demo.gif](../demo.gif)
 

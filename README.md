@@ -1,13 +1,3 @@
----
-title: SafeStageWX
-emoji: ⛈️
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # 🛡️ SafeStageWX: Event Weather & Climate Safeguard
 
 > **A zero-cost, mobile-responsive event safety platform and AI assistant that protects U.S. outdoor events (concerts, festivals, athletic events) by combining live NOAA/NWS warning polygons, SPC mesoscale discussions, 15-year Open-Meteo climatology, interactive weather radar, automated evacuation decision math, and a Google ADK + Gemini AI Safety Assistant.**
@@ -28,7 +18,7 @@ pinned: false
 
 ## 📋 Overview & Problem Statement
 
-Outdoor venue operators, event directors, and emergency managers face severe weather hazards—including convective lightning, damaging wind gusts, extreme heat, and severe thunderstorms. **SafeStageWX** eliminates guesswork by fusing real-time National Weather Service (NWS) & Storm Prediction Center (SPC) data and 15-year empirical climatology with deterministic evacuation math and a conversational **Gemini (`gemini-3.5-flash-lite`)** AI Safety Assistant—running completely free on **Hugging Face Spaces** with **Google AI Studio**.
+Outdoor venue operators, event directors, and emergency managers face severe weather hazards—including convective lightning, damaging wind gusts, extreme heat, and severe thunderstorms. **SafeStageWX** eliminates guesswork by fusing real-time National Weather Service (NWS) & Storm Prediction Center (SPC) data and 15-year empirical climatology with deterministic evacuation math and a conversational **Gemini (`gemini-3.5-flash-lite`)** AI Safety Assistant—running completely free on **Render Free Web Service** with **Google AI Studio**.
 
 ### Key Capabilities:
 - 🇺🇸 **U.S. & NWS Jurisdiction Validation**: Venue setup validates addresses within the 50 U.S. states and U.S. territories served by NOAA/NWS Weather Forecast Offices.
@@ -44,7 +34,7 @@ Outdoor venue operators, event directors, and emergency managers face severe wea
 
 ## 🧱 Zero-Cost Architecture ($0/month)
 
-SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `7860`) with **no Google Cloud billing or Vertex AI required**:
+SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `10000`, tuned for 512 MB RAM) with **no Google Cloud billing or Vertex AI required**:
 
 | Component | Technology & Purpose |
 |---|---|
@@ -54,7 +44,7 @@ SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-boo
 | 📊 **Climatology & ENSO** | Free **Open-Meteo Historical Archive API** (15-year empirical climate baselines), **Open-Meteo Geocoding**, and **NOAA CPC ENSO** status feeds. |
 | 🗺️ **Radar & Maps** | Embedded **RainViewer** live radar overlay and **OpenStreetMap** venue reference map. |
 | 🗄️ **Storage** | Local ephemeral **SQLite** (`/home/user/data/safestagewx_events.db`) for saved event safeguards plus browser `localStorage` for client preferences. |
-| 🐳 **Free Hosting** | **Hugging Face Spaces (Docker, CPU Basic Free)** — see [DEPLOY_FREE_HF.md](DEPLOY_FREE_HF.md). |
+| 🐳 **Free Hosting** | **Render Free Web Service (Docker, $0/month, 512 MB RAM)** via [`render.yaml`](render.yaml) — see [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md). |
 
 ---
 
@@ -87,13 +77,13 @@ SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-boo
 
 ## 🚀 Quick Start & Free Deployment
 
-- 📖 **Deploy Free on Hugging Face Spaces ($0/month)**: Follow [DEPLOY_FREE_HF.md](DEPLOY_FREE_HF.md).
+- 🚀 **One-Click Deploy Free on Render ($0/month)**: [Deploy to Render](https://render.com/deploy?repo=https://github.com/felix1028/buildwithgemini-safestagewx) — full instructions in [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md).
 - 💻 **Run Locally**:
   ```bash
   cd event-weather-safeguard
   cp .env.example .env
   # Add your free Google AI Studio key to .env (GEMINI_API_KEY=...)
-  uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 7860
+  uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 10000
   ```
 - 🐙 **GitHub Repository**: [https://github.com/felix1028/buildwithgemini-safestagewx](https://github.com/felix1028/buildwithgemini-safestagewx)
 - 🎥 **Demo Recording**: [demo_video.webm](demo_video.webm) | [demo.gif](demo.gif)

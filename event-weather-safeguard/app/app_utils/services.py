@@ -14,8 +14,8 @@
 
 """Process-wide in-memory ADK session, artifact, and memory services.
 
-Zero cloud/GCP dependencies: runs cleanly in free-tier containers (HF Spaces,
-local dev) with pure in-memory storage.
+Zero cloud/GCP dependencies: runs cleanly in free-tier containers (Render Free
+Web Service, local dev) with pure in-memory storage.
 """
 
 from __future__ import annotations

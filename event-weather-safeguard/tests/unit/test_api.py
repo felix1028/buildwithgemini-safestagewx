@@ -91,12 +91,13 @@ def test_health_security_headers_and_docs_disabled(client, monkeypatch):
     assert body["ai_configured"] is False
     assert body["model"] == "gemini-3.5-flash-lite"
 
-    # Security headers (HF iframe-safe, NO X-Frame-Options)
+    # Security headers (strict CSP with frame-ancestors 'self')
     assert res.headers["x-content-type-options"] == "nosniff"
     assert res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert "camera=()" in res.headers["permissions-policy"]
     csp = res.headers["content-security-policy"]
-    assert "frame-ancestors 'self' https://huggingface.co https://*.hf.space" in csp
+    assert "frame-ancestors 'self';" in csp
+    assert "huggingface.co" not in csp
     assert "frame-src https://www.rainviewer.com https://www.openstreetmap.org" in csp
     assert "x-frame-options" not in res.headers
 
@@ -156,7 +157,9 @@ def test_chat_validation_missing_key_and_sanitized_errors(client, monkeypatch):
     monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
     no_key = client.post("/chat", json={"message": "Check Austin", "user_id": "valid-user-1234"})
     assert no_key.status_code == 200
-    assert "GEMINI_API_KEY" in no_key.json()["parts"][0]["text"]
+    no_key_text = no_key.json()["parts"][0]["text"]
+    assert "GEMINI_API_KEY" in no_key_text
+    assert "Render Dashboard" in no_key_text
 
     # Runner failure returns sanitized 503 (never raw exception)
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
