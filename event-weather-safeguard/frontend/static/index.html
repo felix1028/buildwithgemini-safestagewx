@@ -65,6 +65,7 @@
   .backend-status-pill {
     display: none;
     align-items: center;
+    gap: 0.4rem;
     padding: 0.22rem 0.65rem;
     border-radius: 999px;
     font-size: 0.72rem;
@@ -76,6 +77,21 @@
     text-overflow: ellipsis;
     opacity: 0;
     transition: opacity 0.35s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+
+  @keyframes backend-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .backend-status-pill.waking::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 2px solid rgba(253, 230, 138, 0.3);
+    border-top-color: #fde68a;
+    animation: backend-spin 0.8s linear infinite;
+    flex-shrink: 0;
   }
 
   .backend-status-pill.visible {
@@ -1241,7 +1257,7 @@
     const showWakingPill = () => {
       if (!pillShown && !backendReady) {
         pillShown = true;
-        setBackendStatusPill('waking', '⏳ Waking weather & AI server (~30s on free tier)…');
+        setBackendStatusPill('waking', 'Loading…');
       }
     };
 
@@ -2451,7 +2467,7 @@ Please import and acknowledge these parameters for future decision making and ev
     let geoData = null;
     try {
       if (!backendReady && warmUpPromise && !warmUpSettled) {
-        btn.textContent = '⏳ Waking weather server (~30s)…';
+        btn.textContent = 'Loading…';
       }
       const geoRes = await fetchWithWarmUpRetry(`${API_BASE}/api/geocode?q=` + encodeURIComponent(address));
       if (geoRes.ok) {
@@ -3137,13 +3153,13 @@ Please import and acknowledge these parameters for future decision making and ev
 
     const isWaking = !backendReady && warmUpPromise && !warmUpSettled;
     const statusEm = document.createElement('em');
-    statusEm.textContent = isWaking ? 'Waking up AI server…' : 'SafeStageWX is processing...';
+    statusEm.textContent = isWaking ? 'Loading…' : 'SafeStageWX is processing...';
     const agentMsgEl = appendMsg(statusEm, 'agent');
 
     try {
       if (!backendReady && warmUpPromise) {
         if (!warmUpSettled) {
-          statusEm.textContent = 'Waking up AI server…';
+          statusEm.textContent = 'Loading…';
         }
         await warmUpPromise;
         statusEm.textContent = 'SafeStageWX is processing...';
