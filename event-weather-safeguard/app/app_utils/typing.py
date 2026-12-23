@@ -20,11 +20,26 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 
+class EventContext(BaseModel):
+    """Validated user event metadata passed automatically from the UI."""
+
+    title: str | None = Field(default=None, max_length=120)
+    address: str | None = Field(default=None, max_length=200)
+    date: str | None = Field(default=None, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    time: str | None = Field(default=None, max_length=20)
+    guests: int | None = Field(default=None, ge=0, le=500000)
+    lat: float | None = Field(default=None, ge=-90.0, le=90.0, allow_inf_nan=False)
+    lon: float | None = Field(default=None, ge=-180.0, le=180.0, allow_inf_nan=False)
+    warning_radius_miles: int | None = Field(default=None, ge=1, le=100)
+    structure_type: str | None = Field(default=None, max_length=60)
+
+
 class ChatRequest(BaseModel):
     """Validated payload for the /chat endpoint."""
 
     message: str = Field(..., min_length=1, max_length=2000)
     user_id: str = Field(..., pattern=r"^[a-zA-Z0-9_-]{8,64}$")
+    event_context: EventContext | None = None
 
     @field_validator("message")
     @classmethod

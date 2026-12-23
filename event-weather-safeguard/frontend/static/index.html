@@ -3294,6 +3294,46 @@ Please import and acknowledge these parameters for future decision making and ev
     }
   });
 
+  /* Build validated configured event context for /chat (zero extra LLM calls on load) */
+  function getConfiguredEventContext() {
+    let saved = {};
+    try {
+      const raw = localStorage.getItem('safestagewx_event');
+      if (raw) saved = JSON.parse(raw) || {};
+    } catch (_) {}
+
+    const title = String(document.getElementById('setup-title')?.value || saved.title || '').trim().slice(0, 120);
+    const address = String(currentVenueAddress || document.getElementById('setup-address')?.value || saved.address || '').trim().slice(0, 200);
+    const rawDate = String(document.getElementById('setup-date')?.value || saved.date || '').trim();
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+    const time = String(document.getElementById('setup-time')?.value || saved.time || '').trim().slice(0, 20);
+    const guestsNum = parseInt(document.getElementById('setup-guests')?.value || saved.guests, 10);
+    const guests = Number.isFinite(guestsNum) && guestsNum >= 0 && guestsNum <= 500000 ? guestsNum : null;
+
+    const latVal = Number.isFinite(Number(currentLat)) ? Number(currentLat) : Number(saved.lat);
+    const lonVal = Number.isFinite(Number(currentLon)) ? Number(currentLon) : Number(saved.lon);
+    const lat = Number.isFinite(latVal) && latVal >= -90 && latVal <= 90 ? Number(latVal.toFixed(5)) : null;
+    const lon = Number.isFinite(lonVal) && lonVal >= -180 && lonVal <= 180 ? Number(lonVal.toFixed(5)) : null;
+
+    const radiusNum = parseInt(activeRadiusMiles, 10);
+    const warning_radius_miles = Number.isFinite(radiusNum) && radiusNum >= 1 && radiusNum <= 100 ? radiusNum : null;
+
+    if (!title && !address && !date && lat === null) return null;
+
+    const ctx = {};
+    if (title) ctx.title = title;
+    if (address) ctx.address = address;
+    if (date) ctx.date = date;
+    if (time) ctx.time = time;
+    if (guests !== null) ctx.guests = guests;
+    if (lat !== null && lon !== null) {
+      ctx.lat = lat;
+      ctx.lon = lon;
+    }
+    if (warning_radius_miles !== null) ctx.warning_radius_miles = warning_radius_miles;
+    return ctx;
+  }
+
   /* A2A Chat Logic */
   async function handleChatSubmit(e) {
     e.preventDefault();
@@ -3318,10 +3358,14 @@ Please import and acknowledge these parameters for future decision making and ev
         statusEm.textContent = 'SafeStageWX is processing...';
       }
 
+      const chatBody = { message: text, user_id: getSessionUserId() };
+      const eventContext = getConfiguredEventContext();
+      if (eventContext) chatBody.event_context = eventContext;
+
       const res = await fetch(`${API_BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, user_id: getSessionUserId() })
+        body: JSON.stringify(chatBody)
       });
 
       if (res.ok && !backendReady && warmUpSettled) {

@@ -24,6 +24,7 @@ from __future__ import annotations
 import asyncio
 import collections
 import contextlib
+import datetime
 import logging
 import os
 import re
@@ -55,7 +56,7 @@ from app.agent import (  # noqa: E402
     summarize_hwo_plain_english,
 )
 from app.app_utils import services  # noqa: E402
-from app.app_utils.typing import ChatRequest, Feedback  # noqa: E402
+from app.app_utils.typing import ChatRequest, EventContext, Feedback  # noqa: E402
 from app.climatology import (  # noqa: E402
     USER_AGENT,
     close_http_client,
@@ -477,6 +478,65 @@ def collect_feedback(request: Request, feedback: Feedback) -> Any:
     return {"status": "success"}
 
 
+def _sanitize_context_field(value: str | None) -> str:
+    """Strips tag delimiters and control/newline characters from event context strings."""
+    if not value:
+        return ""
+    cleaned = value.replace("<", "").replace(">", "")
+    return " ".join(cleaned.split()).strip()
+
+
+def _format_event_context(ctx: EventContext | None) -> str:
+    """Formats validated UI event metadata into a compact, safe context block for the agent."""
+    if ctx is None:
+        return ""
+    lines: list[str] = []
+    title = _sanitize_context_field(ctx.title)
+    address = _sanitize_context_field(ctx.address)
+    event_date = _sanitize_context_field(ctx.date)
+    event_time = _sanitize_context_field(ctx.time)
+    structure_type = _sanitize_context_field(ctx.structure_type)
+
+    if title:
+        lines.append(f"Event Name: {title}")
+    if address:
+        lines.append(f"Venue / Address: {address}")
+    if ctx.lat is not None and ctx.lon is not None:
+        lines.append(f"Coordinates: lat={ctx.lat:.5f}, lon={ctx.lon:.5f}")
+    if event_date:
+        today = datetime.date.today()
+        horizon_note = ""
+        try:
+            delta = (datetime.date.fromisoformat(event_date) - today).days
+            if delta == 0:
+                horizon_note = " (Today — use live NWS alerts & SPC MDs)"
+            elif 1 <= delta <= 7:
+                horizon_note = f" ({delta} day(s) away — 7-day NWS forecast window)"
+            elif delta > 7:
+                horizon_note = f" ({delta} days away — >7 days, use climatology & ENSO)"
+            else:
+                horizon_note = f" ({abs(delta)} day(s) ago)"
+        except ValueError:
+            pass
+        lines.append(f"Event Date: {event_date}{horizon_note} | Today: {today.isoformat()}")
+    if event_time:
+        lines.append(f"Start Time: {event_time}")
+    if ctx.guests is not None and ctx.guests > 0:
+        lines.append(f"Expected Attendees: {ctx.guests}")
+    if ctx.warning_radius_miles is not None:
+        lines.append(f"Warning Radius Buffer: {ctx.warning_radius_miles} miles")
+    if structure_type:
+        lines.append(f"Structure Type: {structure_type}")
+
+    if not lines:
+        return ""
+    return (
+        "<configured_event_context>\n"
+        + "\n".join(lines)
+        + "\n</configured_event_context>\n\n"
+    )
+
+
 @app.post("/chat")
 async def chat(req: Request, payload: ChatRequest):
     message = payload.message
@@ -526,7 +586,9 @@ async def chat(req: Request, payload: ChatRequest):
 
     await _prepare_user_session(session_service, app_name, user_id, session_id)
 
-    content = types.Content(role="user", parts=[types.Part.from_text(text=message)])
+    event_ctx_block = _format_event_context(payload.event_context)
+    agent_input_text = f"{event_ctx_block}{message}" if event_ctx_block else message
+    content = types.Content(role="user", parts=[types.Part.from_text(text=agent_input_text)])
     final_texts: list[str] = []
     fallback_texts: list[str] = []
 
