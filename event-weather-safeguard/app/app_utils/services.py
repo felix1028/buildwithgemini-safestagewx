@@ -12,86 +12,41 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Process-wide ADK session/artifact services shared by every serving surface.
+"""Process-wide in-memory ADK session, artifact, and memory services.
 
-Registered under ``shared://`` so the ADK web routes, the A2A path, and the
-reasoning_engine adapter share one instance: a session created on any surface
-is visible to the others.
+Zero cloud/GCP dependencies: runs cleanly in free-tier containers (HF Spaces,
+local dev) with pure in-memory storage.
 """
 
 from __future__ import annotations
 
 import functools
-import os
 
-from google.adk.artifacts import GcsArtifactService, InMemoryArtifactService
+from google.adk.artifacts import InMemoryArtifactService
 from google.adk.cli.service_registry import get_service_registry
-from google.adk.cli.utils.service_factory import create_session_service_from_options
+from google.adk.memory.in_memory_memory_service import InMemoryMemoryService
+from google.adk.sessions.in_memory_session_service import InMemorySessionService
 
 SESSION_SERVICE_URI = "shared://session"
 ARTIFACT_SERVICE_URI = "shared://artifact"
 MEMORY_SERVICE_URI = "shared://memory"
 
-_AGENT_DIR = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-)
-
 
 @functools.cache
-def get_session_service():
-    """Process-wide session service shared across every serving surface."""
-    if uri := os.environ.get("SESSION_SERVICE_URI"):
-        return create_session_service_from_options(
-            base_dir=_AGENT_DIR, session_service_uri=uri
-        )
-    if agent_engine_id := os.environ.get("GOOGLE_CLOUD_AGENT_ENGINE_ID"):
-        from google.adk.sessions.vertex_ai_session_service import VertexAiSessionService
-
-        return VertexAiSessionService(
-            project=os.environ.get("GOOGLE_CLOUD_PROJECT"),
-            # Runtime-injected agent-engine region, not GOOGLE_CLOUD_LOCATION
-            # (which agent.py pins to "global").
-            location=os.environ.get("GOOGLE_CLOUD_AGENT_ENGINE_LOCATION")
-            or os.environ.get("GOOGLE_CLOUD_LOCATION"),
-            agent_engine_id=agent_engine_id,
-        )
-    from google.adk.sessions.in_memory_session_service import InMemorySessionService
-
+def get_session_service() -> InMemorySessionService:
+    """Process-wide in-memory session service."""
     return InMemorySessionService()
 
 
 @functools.cache
-def get_artifact_service():
-    """Process-wide artifact service: GCS when a bucket is set, else in-memory."""
-    if bucket := os.environ.get("LOGS_BUCKET_NAME"):
-        return GcsArtifactService(bucket_name=bucket)
+def get_artifact_service() -> InMemoryArtifactService:
+    """Process-wide in-memory artifact service."""
     return InMemoryArtifactService()
 
 
 @functools.cache
-def get_memory_service():
-    """Process-wide Vertex AI Memory Bank service."""
-    if uri := os.environ.get("MEMORY_SERVICE_URI"):
-        from google.adk.cli.utils.service_factory import create_memory_service_from_options
-        return create_memory_service_from_options(
-            base_dir=_AGENT_DIR, memory_service_uri=uri
-        )
-    memory_bank_id = (
-        os.environ.get("MEMORY_BANK_ID")
-        or os.environ.get("GOOGLE_CLOUD_AGENT_ENGINE_ID")
-        or "7455937881530433536"
-    )
-    if memory_bank_id:
-        from google.adk.memory.vertex_ai_memory_bank_service import VertexAiMemoryBankService
-
-        return VertexAiMemoryBankService(
-            project=os.environ.get("GOOGLE_CLOUD_PROJECT", "your-gcp-project-id"),
-            location=os.environ.get("GOOGLE_CLOUD_AGENT_ENGINE_LOCATION")
-            or os.environ.get("GOOGLE_CLOUD_LOCATION", "us-east1"),
-            agent_engine_id=memory_bank_id,
-        )
-    from google.adk.memory.in_memory_memory_service import InMemoryMemoryService
-
+def get_memory_service() -> InMemoryMemoryService:
+    """Process-wide in-memory memory service."""
     return InMemoryMemoryService()
 
 
@@ -99,4 +54,3 @@ _registry = get_service_registry()
 _registry.register_session_service("shared", lambda uri, **kw: get_session_service())
 _registry.register_artifact_service("shared", lambda uri, **kw: get_artifact_service())
 _registry.register_memory_service("shared", lambda uri, **kw: get_memory_service())
-

@@ -8,6 +8,25 @@ authors = [
 license = {text = "Proprietary - Source Available (All Rights Reserved)"}
 
 dependencies = [
+    "google-adk==2.17.1",
+    "fastapi==0.168.4",
+    "uvicorn[standard]==0.58.0",
+    "httpx==0.29.0",
+    "python-dotenv==1.2.4",
+    "pydantic==2.14.4",
+]
+requires-python = ">=3.11,<3.12"
+
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2,<10.0.0",
+    "pytest-asyncio>=1.0.0,<2.0.0",
+    "nest-asyncio>=1.6.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+gcp = [
     "google-adk[gcp,otel-gcp]>=2.6.0,<3.0.0",
     "opentelemetry-resourcedetector-gcp<=1.12.0a0",
     "gcsfs>=2024.11.0",
@@ -19,17 +38,6 @@ dependencies = [
     "google-cloud-aiplatform[agent-engines,evaluation]>=1.156.0",
     "protobuf>=6.31.1,<7.0.0",
 ]
-requires-python = ">=3.10,<3.12"
-
-
-[dependency-groups]
-dev = [
-    "pytest>=9.0.2,<10.0.0",
-    "pytest-asyncio>=1.0.0,<2.0.0",
-    "nest-asyncio>=1.6.0,<2.0.0",
-]
-
-[project.optional-dependencies]
 eval = [
     "google-adk[eval]>=2.0.0,<3.0.0",
     "google-cloud-aiplatform[evaluation]>=1.156.0",
@@ -65,7 +73,7 @@ known-first-party = ["app", "frontend"]
 # See: https://docs.astral.sh/ty/
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.11"
 
 [tool.ty.src]
 exclude = [".venv/**"]

@@ -8,8 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SafeStageWX - Event Weather Safeguard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" integrity="sha384-T/4KgSWuZEPozpPz7rnnp/5lDSnpY1VPJCojf1S81uTHS1E38qgLfMgVsAeRCWc4" crossorigin="anonymous"></script>
 <style>
   :root {
     --accent: #2563eb;
@@ -731,7 +731,7 @@
 
       <!-- Centered Interactive Radar & Warning Map with Location Star Pin (Larger Height: 480px) -->
       <div class="map-box" style="height: 480px; border-radius: 12px; position: relative; overflow: hidden;">
-        <iframe id="radar-iframe" src="https://www.rainviewer.com/map.html?loc=32.0008,-80.9735,9&o8=1&c=1&o=80&sn=1&al=1" style="width:100%; height:100%; border:none;"></iframe>
+        <iframe id="radar-iframe" src="about:blank" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" style="width:100%; height:100%; border:none;"></iframe>
         <!-- Star Marker Overlay -->
         <div class="star-marker" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%); pointer-events: none; z-index: 10; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));">
           <div style="background: #1e293b; color: #fbbf24; padding: 3px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; margin-bottom: 2px; border: 1px solid #f59e0b; display: flex; align-items: center; gap: 0.2rem;">
@@ -743,7 +743,7 @@
 
       <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.4rem;">
         <span id="venue-address-display">⭐ No venue address configured</span>
-        <button onclick="document.getElementById('radar-iframe').src=document.getElementById('radar-iframe').src" style="background:none; border:none; color:var(--accent); font-weight:600; cursor:pointer; font-size:0.75rem; display:flex; align-items:center; gap:0.2rem;">
+        <button onclick="refreshRadarIframe()" style="background:none; border:none; color:var(--accent); font-weight:600; cursor:pointer; font-size:0.75rem; display:flex; align-items:center; gap:0.2rem;">
           <span class="material-symbols-outlined" style="font-size:0.9rem;">refresh</span>
           Refresh Radar
         </button>
@@ -877,7 +877,7 @@
     </div>
 
     <form class="chat-input-bar" onsubmit="handleChatSubmit(event)" style="margin-top: 0.75rem;">
-      <input type="text" id="chat-input" placeholder="Ask about weather threats or safety rules..." required>
+      <input type="text" id="chat-input" maxlength="2000" placeholder="Ask about weather threats or safety rules..." required>
       <button type="submit">
         <span class="material-symbols-outlined" style="font-size: 1.2rem;">send</span>
       </button>
@@ -894,7 +894,7 @@
         No Venue Configured
       </div>
       <div class="map-box" style="position: relative;">
-        <iframe id="tab3-venue-iframe" src="https://www.openstreetmap.org/export/embed.html?bbox=-80.9850%2C31.9940%2C-80.9620%2C32.0080&amp;layer=mapnik&amp;marker=32.0008%2C-80.9735"></iframe>
+        <iframe id="tab3-venue-iframe" src="about:blank" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"></iframe>
         <div id="tab3-star-marker" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%); pointer-events: none; display: flex; flex-direction: column; align-items: center; z-index: 10;">
           <span class="material-symbols-outlined" style="font-size: 2.2rem; color: #f59e0b; text-shadow: 0 0 8px rgba(0,0,0,0.8), 0 0 12px #f59e0b; font-weight: bold;">star</span>
           <span style="background: rgba(15,23,42,0.88); color: #fef08a; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #f59e0b; white-space: nowrap; margin-top: -4px;">⭐ Event Location</span>
@@ -1050,7 +1050,7 @@
     </div>
     <ul style="margin: 0; padding-left: 1.2rem; list-style-type: disc;">
       <li style="margin-bottom: 0.25rem;"><strong style="color: #ffffff;">Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
-      <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
+      <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
     </ul>
   </footer>
 </main>
@@ -1124,9 +1124,11 @@
         </div>
         <ul style="margin: 0; padding-left: 1rem; list-style-type: disc;">
           <li style="margin-bottom: 0.25rem;"><strong style="color: #ffffff;">Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
-          <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
+          <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
         </ul>
       </div>
+
+      <div id="setup-error-banner" role="alert" style="display: none; background: #fef2f2; border: 1px solid #ef4444; color: #991b1b; border-radius: 8px; padding: 0.65rem 0.8rem; font-size: 0.8rem; line-height: 1.45;"></div>
 
       <button type="submit" id="setup-submit-btn" class="btn-primary" style="margin-top: 0.4rem; padding: 0.75rem; justify-content: center; font-size: 0.95rem;">
         <span class="material-symbols-outlined">bolt</span>
@@ -1137,6 +1139,67 @@
 </div>
 
 <script>
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isSafeNwsUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://forecast.weather.gov/');
+  }
+
+  function sanitizeMaterialIcon(icon, fallback = 'bolt') {
+    const cleaned = String(icon ?? '').trim();
+    return /^[a-z0-9_]{1,40}$/i.test(cleaned) ? cleaned : fallback;
+  }
+
+  let _cachedSessionUserId = null;
+  function getSessionUserId() {
+    if (_cachedSessionUserId) return _cachedSessionUserId;
+    const storageKey = 'safestagewx_user_id';
+    try {
+      const existing = sessionStorage.getItem(storageKey);
+      if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+        _cachedSessionUserId = existing;
+        return _cachedSessionUserId;
+      }
+    } catch (e) {}
+
+    let id = '';
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      id = window.crypto.randomUUID();
+    } else if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    } else {
+      id = 'sswx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+    _cachedSessionUserId = id;
+    try {
+      sessionStorage.setItem(storageKey, id);
+    } catch (e) {}
+    return _cachedSessionUserId;
+  }
+
+  function buildRainViewerUrl(lat, lon) {
+    return `https://www.rainviewer.com/map.html?loc=${encodeURIComponent(lat)},${encodeURIComponent(lon)},9&oScheme=2&settings=1&base=1&radar=1&colors=1&theme=dark`;
+  }
+
+  function refreshRadarIframe() {
+    const radarIframe = document.getElementById('radar-iframe');
+    if (!radarIframe) return;
+    if (Number.isFinite(currentLat) && Number.isFinite(currentLon)) {
+      const url = buildRainViewerUrl(currentLat, currentLon);
+      radarIframe.src = 'about:blank';
+      setTimeout(() => { radarIframe.src = url; }, 50);
+    }
+  }
+
   function switchTab(paneId, btnEl) {
     document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -1365,8 +1428,7 @@ Please import and acknowledge these parameters for future decision making and ev
   }
 
   async function loadNWSForecastDiscussion(lat, lon) {
-    const defaultLat = lat || 32.0008;
-    const defaultLon = lon || -80.9735;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const cardContainer = document.getElementById('afd-card-container');
     const summaryEl = document.getElementById('afd-text-summary');
     const plainBoxEl = document.getElementById('afd-plain-text');
@@ -1376,7 +1438,7 @@ Please import and acknowledge these parameters for future decision making and ev
     const ctaEl = document.getElementById('afd-cta-takeaway');
 
     try {
-      const res = await fetch(`/api/afd?lat=${defaultLat}&lon=${defaultLon}`);
+      const res = await fetch(`/api/afd?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
@@ -1391,8 +1453,26 @@ Please import and acknowledge these parameters for future decision making and ev
 
       if (data.cwa) {
         if (cwaEl) cwaEl.innerText = `${data.cwa}`;
-        const webUrl = data.web_url || `https://forecast.weather.gov/product.php?site=${data.cwa}&product=AFD&issuedby=${data.cwa}`;
-        if (linkEl) linkEl.href = webUrl;
+        const safeCwa = /^[A-Za-z0-9]{2,6}$/.test(String(data.cwa)) ? String(data.cwa).toUpperCase() : '';
+        const fallbackUrl = safeCwa ? `https://forecast.weather.gov/product.php?site=${encodeURIComponent(safeCwa)}&product=AFD&issuedby=${encodeURIComponent(safeCwa)}` : '';
+        const candidateUrl = isSafeNwsUrl(data.web_url) ? data.web_url : fallbackUrl;
+        if (linkEl) {
+          if (isSafeNwsUrl(candidateUrl)) {
+            linkEl.href = candidateUrl;
+            linkEl.style.display = 'flex';
+          } else {
+            linkEl.removeAttribute('href');
+            linkEl.style.display = 'none';
+          }
+        }
+      } else if (linkEl) {
+        if (isSafeNwsUrl(data.web_url)) {
+          linkEl.href = data.web_url;
+          linkEl.style.display = 'flex';
+        } else {
+          linkEl.removeAttribute('href');
+          linkEl.style.display = 'none';
+        }
       }
 
       if (data.issuance_time && timeEl) {
@@ -1401,11 +1481,13 @@ Please import and acknowledge these parameters for future decision making and ev
       }
 
       if (data.plain_english_summary && plainBoxEl) {
-        let formatted = data.plain_english_summary
+        const formatted = escapeHtml(data.plain_english_summary)
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
           .replace(/^• (.*)$/gm, '<div style="margin-left:0.5rem; margin-top:0.25rem;">• $1</div>')
           .replace(/🎯 (.*)$/gm, '<div style="font-weight:700; color:#0f172a;">🎯 $1</div>')
-          .replace(/🚨 (.*)$/gm, '<div style="font-weight:700; margin-top:0.5rem; color:#b91c1c;">🚨 $1</div>');
+          .replace(/🚨 (.*)$/gm, '<div style="font-weight:700; margin-top:0.5rem; color:#b91c1c;">🚨 $1</div>')
+          .replace(/\r?\n/g, '<br>')
+          .replace(/<\/div><br>/g, '</div>');
         plainBoxEl.innerHTML = formatted;
       }
 
@@ -1414,7 +1496,7 @@ Please import and acknowledge these parameters for future decision making and ev
       }
 
       if (ctaEl) {
-        const txt = data.product_text;
+        const txt = String(data.product_text);
         let takeaways = [];
 
         if (txt.includes('Extreme Heat') || txt.includes('Heat Index') || txt.includes('110F') || txt.includes('120F') || txt.includes('WBGT')) {
@@ -1428,7 +1510,7 @@ Please import and acknowledge these parameters for future decision making and ev
           const kmMatch = txt.match(/\.KEY MESSAGES\.\.\.([\s\S]*?)(?=\&\&|\.[A-Z\s]+\.\.\.)/);
           if (kmMatch && kmMatch[1]) {
             const cleaned = kmMatch[1].replace(/[\r\n]+/g, ' ').replace(/- /g, '• ').trim().slice(0, 220);
-            takeaways.push(`📝 <strong>Local NWS Briefing:</strong> ${cleaned}`);
+            takeaways.push(`📝 <strong>Local NWS Briefing:</strong> ${escapeHtml(cleaned)}`);
           }
         }
 
@@ -1448,8 +1530,7 @@ Please import and acknowledge these parameters for future decision making and ev
   }
 
   async function loadNWSHazardousWeatherOutlook(lat, lon) {
-    const defaultLat = lat || 32.0008;
-    const defaultLon = lon || -80.9735;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const cardContainer = document.getElementById('hwo-card-container');
     const summaryEl = document.getElementById('hwo-text-summary');
     const plainBoxEl = document.getElementById('hwo-plain-text');
@@ -1458,7 +1539,7 @@ Please import and acknowledge these parameters for future decision making and ev
     const linkEl = document.getElementById('hwo-web-link');
 
     try {
-      const res = await fetch(`/api/hwo?lat=${defaultLat}&lon=${defaultLon}`);
+      const res = await fetch(`/api/hwo?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
@@ -1472,8 +1553,26 @@ Please import and acknowledge these parameters for future decision making and ev
 
       if (data.cwa) {
         if (cwaEl) cwaEl.innerText = `${data.cwa}`;
-        const webUrl = data.web_url || `https://forecast.weather.gov/product.php?site=${data.cwa}&product=HWO&issuedby=${data.cwa}`;
-        if (linkEl) linkEl.href = webUrl;
+        const safeCwa = /^[A-Za-z0-9]{2,6}$/.test(String(data.cwa)) ? String(data.cwa).toUpperCase() : '';
+        const fallbackUrl = safeCwa ? `https://forecast.weather.gov/product.php?site=${encodeURIComponent(safeCwa)}&product=HWO&issuedby=${encodeURIComponent(safeCwa)}` : '';
+        const candidateUrl = isSafeNwsUrl(data.web_url) ? data.web_url : fallbackUrl;
+        if (linkEl) {
+          if (isSafeNwsUrl(candidateUrl)) {
+            linkEl.href = candidateUrl;
+            linkEl.style.display = 'flex';
+          } else {
+            linkEl.removeAttribute('href');
+            linkEl.style.display = 'none';
+          }
+        }
+      } else if (linkEl) {
+        if (isSafeNwsUrl(data.web_url)) {
+          linkEl.href = data.web_url;
+          linkEl.style.display = 'flex';
+        } else {
+          linkEl.removeAttribute('href');
+          linkEl.style.display = 'none';
+        }
       }
 
       if (data.issuance_time && timeEl) {
@@ -1482,12 +1581,14 @@ Please import and acknowledge these parameters for future decision making and ev
       }
 
       if (data.plain_english_summary && plainBoxEl) {
-        let formatted = data.plain_english_summary
+        const formatted = escapeHtml(data.plain_english_summary)
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
           .replace(/^• (.*)$/gm, '<div style="margin-left:0.5rem; margin-top:0.25rem;">• $1</div>')
           .replace(/🎯 (.*)$/gm, '<div style="font-weight:700; color:#0f172a;">🎯 $1</div>')
           .replace(/📅 (.*)$/gm, '<div style="font-weight:700; margin-top:0.5rem; color:#0f172a;">📅 $1</div>')
-          .replace(/🚨 (.*)$/gm, '<div style="font-weight:700; margin-top:0.5rem; color:#b91c1c;">🚨 $1</div>');
+          .replace(/🚨 (.*)$/gm, '<div style="font-weight:700; margin-top:0.5rem; color:#b91c1c;">🚨 $1</div>')
+          .replace(/\r?\n/g, '<br>')
+          .replace(/<\/div><br>/g, '</div>');
         plainBoxEl.innerHTML = formatted;
       }
 
@@ -1499,11 +1600,6 @@ Please import and acknowledge these parameters for future decision making and ev
       if (cardContainer) cardContainer.style.display = 'none';
     }
   }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    loadNWSForecastDiscussion(currentLat, currentLon);
-    loadNWSHazardousWeatherOutlook(currentLat, currentLon);
-  });
 
   function exportSafetyReport() {
     const venueName = currentVenueAddress ? currentVenueAddress.split(',')[0] : "Event Venue";
@@ -1537,23 +1633,23 @@ Please import and acknowledge these parameters for future decision making and ev
           <p style="margin: 4px 0 0 0; font-size: 13px; color: #475569; font-weight: 600;">Official Incident Command Weather Safety & Egress Report for First Responders</p>
         </div>
         <div style="text-align: right; font-size: 11px; color: #64748b;">
-          <strong>Generated:</strong> ${timestamp}<br>
+          <strong>Generated:</strong> ${escapeHtml(timestamp)}<br>
           <strong>Status:</strong> OFFICIAL EAP REPORT
         </div>
       </div>
 
       <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
         <h2 style="margin: 0 0 6px 0; font-size: 15px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">📍 Event Location & Venue Information</h2>
-        <p style="margin: 2px 0; font-size: 13px;"><strong>Venue:</strong> ${venueName}</p>
-        <p style="margin: 2px 0; font-size: 13px;"><strong>Address/GPS:</strong> ${address}</p>
-        <p style="margin: 2px 0; font-size: 13px;"><strong>Expected Attendees:</strong> ${count} Guests & Staff</p>
+        <p style="margin: 2px 0; font-size: 13px;"><strong>Venue:</strong> ${escapeHtml(venueName)}</p>
+        <p style="margin: 2px 0; font-size: 13px;"><strong>Address/GPS:</strong> ${escapeHtml(address)}</p>
+        <p style="margin: 2px 0; font-size: 13px;"><strong>Expected Attendees:</strong> ${escapeHtml(count)} Guests & Staff</p>
       </div>
 
       <div style="background: #fef2f2; border: 1.5px solid #ef4444; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
         <h2 style="margin: 0 0 6px 0; font-size: 15px; color: #991b1b;">⚠️ Active Weather Warning & Threat Status</h2>
-        <p style="margin: 3px 0; font-size: 14px; color: #dc2626; font-weight: 700;"><strong>Active NWS Alert:</strong> ${alertStatus}</p>
-        <p style="margin: 3px 0; font-size: 13px;"><strong>Decision Deadline (Act Time):</strong> <span style="font-weight:700; color:#b91c1c;">${actTime}</span></p>
-        <p style="margin: 3px 0; font-size: 13px;"><strong>Remaining Lead Time Countdown:</strong> <span style="font-weight:700; color:#b91c1c;">${countdown}</span></p>
+        <p style="margin: 3px 0; font-size: 14px; color: #dc2626; font-weight: 700;"><strong>Active NWS Alert:</strong> ${escapeHtml(alertStatus)}</p>
+        <p style="margin: 3px 0; font-size: 13px;"><strong>Decision Deadline (Act Time):</strong> <span style="font-weight:700; color:#b91c1c;">${escapeHtml(actTime)}</span></p>
+        <p style="margin: 3px 0; font-size: 13px;"><strong>Remaining Lead Time Countdown:</strong> <span style="font-weight:700; color:#b91c1c;">${escapeHtml(countdown)}</span></p>
       </div>
 
       <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
@@ -1569,12 +1665,12 @@ Please import and acknowledge these parameters for future decision making and ev
           <tbody>
             <tr>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;"><strong>PA Alert Broadcast Time</strong></td>
-              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${alertTime} Minutes</td>
+              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${escapeHtml(alertTime)} Minutes</td>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">Time to trigger PA announcement & staff alert</td>
             </tr>
             <tr>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;"><strong>Physical Walk/Egress Time</strong></td>
-              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${evacTime} Minutes</td>
+              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${escapeHtml(evacTime)} Minutes</td>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">Crowd movement rate based on attendance</td>
             </tr>
             <tr>
@@ -1584,17 +1680,17 @@ Please import and acknowledge these parameters for future decision making and ev
             </tr>
             <tr style="background: #eff6ff;">
               <td style="padding: 6px 8px; border: 1px solid #bfdbfe;"><strong>Total Evacuation Time (TET)</strong></td>
-              <td style="padding: 6px 8px; border: 1px solid #bfdbfe; font-weight:700; color:#1d4ed8;">${tet}</td>
+              <td style="padding: 6px 8px; border: 1px solid #bfdbfe; font-weight:700; color:#1d4ed8;">${escapeHtml(tet)}</td>
               <td style="padding: 6px 8px; border: 1px solid #bfdbfe;">Total minimum required lead time</td>
             </tr>
             <tr>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;"><strong>Storm Approach Vector</strong></td>
-              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${stormSpeed} MPH @ ${stormDist} Mi from ring</td>
+              <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">${escapeHtml(stormSpeed)} MPH @ ${escapeHtml(stormDist)} Mi from ring</td>
               <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">Radar velocity & distance tracking</td>
             </tr>
             <tr style="background: #fef3c7;">
               <td style="padding: 6px 8px; border: 1px solid #fde68a;"><strong>Action Trigger Distance</strong></td>
-              <td style="padding: 6px 8px; border: 1px solid #fde68a; font-weight:700; color:#b45309;">${triggerDist}</td>
+              <td style="padding: 6px 8px; border: 1px solid #fde68a; font-weight:700; color:#b45309;">${escapeHtml(triggerDist)}</td>
               <td style="padding: 6px 8px; border: 1px solid #fde68a;">Evacuation trigger perimeter radius</td>
             </tr>
           </tbody>
@@ -1605,7 +1701,7 @@ Please import and acknowledge these parameters for future decision making and ev
         <h2 style="margin: 0 0 6px 0; font-size: 15px; color: #15803d;">🛡️ First Responder Action Protocol</h2>
         <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: #166534; line-height: 1.6;">
           <li><strong>Heat Safety:</strong> Hydration stations & shaded cooling structures active. First Aid tent on standby.</li>
-          <li><strong>Lightning & Severe Weather:</strong> Immediate evacuation to permanent structures mandated upon storm reaching ${triggerDist}.</li>
+          <li><strong>Lightning & Severe Weather:</strong> Immediate evacuation to permanent structures mandated upon storm reaching ${escapeHtml(triggerDist)}.</li>
           <li><strong>Crowd Egress Corridors:</strong> Keep primary north & south exit gates clear of vehicles for emergency access.</li>
         </ul>
       </div>
@@ -1613,11 +1709,11 @@ Please import and acknowledge these parameters for future decision making and ev
       <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 11px; color: #92400e; line-height: 1.45;">
         <strong style="color: #b45309;">⚠️ Important Safety Notice:</strong><br>
         • <strong>Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.<br>
-        • <strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided "as is" &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" style="color: #b45309; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.
+        • <strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided "as is" &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #b45309; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.
       </div>
 
       <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 11px; color: #94a3b8;">
-        Generated by SafeStageWX AI Agent • Verified with Google Cloud Vertex AI & NWS Weather Guidance
+        Generated by SafeStageWX AI Agent • Powered by Google Gemini & NWS Weather Guidance
       </div>
     `;
 
@@ -1679,9 +1775,11 @@ Please import and acknowledge these parameters for future decision making and ev
 
     // Update quick agent query button 1 text and handler
     const qBtn1 = document.getElementById('quick-prompt-btn-1');
-    if (qBtn1) {
-      qBtn1.onclick = () => sendQuickPrompt(`Check current SPC mesoscale discussions and NWS alerts within a ${miles} mile radius of ${currentVenueAddress} (coordinates ${currentLat.toFixed(4)}, ${currentLon.toFixed(4)}) and advise on safety actions.`);
-      qBtn1.innerHTML = `<span>🔍 ${miles}-Mile Radius Threat Check (${currentLat.toFixed(3)}, ${currentLon.toFixed(3)})</span><span class="material-symbols-outlined">send</span>`;
+    if (qBtn1 && Number.isFinite(currentLat) && Number.isFinite(currentLon)) {
+      const latStr = currentLat.toFixed(4);
+      const lonStr = currentLon.toFixed(4);
+      qBtn1.onclick = () => sendQuickPrompt(`Check current SPC mesoscale discussions and NWS alerts within a ${miles} mile radius of ${currentVenueAddress} (coordinates ${latStr}, ${lonStr}) and advise on safety actions.`);
+      qBtn1.innerHTML = `<span>🔍 ${escapeHtml(miles)}-Mile Radius Threat Check (${escapeHtml(currentLat.toFixed(3))}, ${escapeHtml(currentLon.toFixed(3))})</span><span class="material-symbols-outlined">send</span>`;
     }
   }
 
@@ -1712,6 +1810,11 @@ Please import and acknowledge these parameters for future decision making and ev
       if (!dateInput.value || dateInput.value < todayStr) {
         dateInput.value = todayStr;
       }
+    }
+    const errBanner = document.getElementById('setup-error-banner');
+    if (errBanner) {
+      errBanner.style.display = 'none';
+      errBanner.textContent = '';
     }
     document.getElementById('event-setup-modal').style.display = 'flex';
   }
@@ -1796,8 +1899,13 @@ Please import and acknowledge these parameters for future decision making and ev
     const qBtn4 = document.getElementById('quick-prompt-btn-4');
     const chatInput = document.getElementById('chat-input');
     const shortLoc = (address || "").split(',')[0] || address || "Venue";
-    const guestsDisplay = (guests && guests > 0) ? `${guests} guests` : "attendees";
-    const guestsTitle = (guests && guests > 0) ? `${guests} Guests` : "Attendees";
+    const eTitle = escapeHtml(title);
+    const eAddress = escapeHtml(address);
+    const eDate = escapeHtml(date);
+    const eGuests = escapeHtml(guests);
+    const eDaysUntil = escapeHtml(daysUntil);
+    const eMonthName = escapeHtml(monthName);
+    const eShortLoc = escapeHtml(shortLoc);
 
     if (!address) {
       if (agentMsg) {
@@ -1851,11 +1959,11 @@ Please import and acknowledge these parameters for future decision making and ev
               SafeStageWX Climatological Planning Assistant
             </div>
             <span style="background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
-              🗓️ 15-Yr Climatology • ${daysUntil} Days Out
+              🗓️ 15-Yr Climatology • ${eDaysUntil} Days Out
             </span>
           </div>
           <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
-            Hello! Your event <strong>${title}</strong> at <strong>${address}</strong> is scheduled for <strong>${date}</strong> (${daysUntil} days away).<br><br>
+            Hello! Your event <strong>${eTitle}</strong> at <strong>${eAddress}</strong> is scheduled for <strong>${eDate}</strong> (${eDaysUntil} days away).<br><br>
             Because this date is beyond the 7-day NWS deterministic forecast window, I specialize in analyzing <strong>15-year empirical climate distributions</strong>, <strong>P10/P50/P90 percentile heat/wind/rain thresholds</strong>, and <strong>NOAA CPC ENSO (El Niño / La Niña) teleconnections</strong> to help you budget for temporary flooring, calculate heat/cold safeguards, and design ANSI E1.21 wind-resistant structures.<br><br>
             What seasonal weather mitigation or site layout questions can I answer for you?
           </div>
@@ -1867,7 +1975,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
       if (qBtn1) {
         qBtn1.onclick = () => sendQuickPrompt(`Analyze the 15-year historical climate baselines for ${address} on ${date} (${daysUntil} days out). What are typical median and 90th percentile daytime high temperatures, rain frequency, and peak structural wind gusts?`);
-        qBtn1.innerHTML = `<span>📊 15-Year Climate Baseline & Percentiles (${monthName})</span><span class="material-symbols-outlined">send</span>`;
+        qBtn1.innerHTML = `<span>📊 15-Year Climate Baseline & Percentiles (${eMonthName})</span><span class="material-symbols-outlined">send</span>`;
       }
       if (qBtn2) {
         qBtn2.onclick = () => sendQuickPrompt(`Based on historical ${monthName} climate observations for ${address}, what specific temporary flooring, ground saturation mud mitigations, and ANSI E1.21 wind ballast standards should we budget for ${guests} guests?`);
@@ -1895,11 +2003,11 @@ Please import and acknowledge these parameters for future decision making and ev
               SafeStageWX Forecast & Lead Time Assistant
             </div>
             <span style="background: rgba(2,132,199,0.12); color: #0284c7; border: 1px solid rgba(2,132,199,0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
-              📅 NWS 7-Day Window • ${daysUntil} Days Out
+              📅 NWS 7-Day Window • ${eDaysUntil} Days Out
             </span>
           </div>
           <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
-            Hello! Your event <strong>${title}</strong> at <strong>${address}</strong> is approaching in <strong>${daysUntil} days</strong> on <strong>${date}</strong> for <strong>${guests} attendees</strong>.<br><br>
+            Hello! Your event <strong>${eTitle}</strong> at <strong>${eAddress}</strong> is approaching in <strong>${eDaysUntil} days</strong> on <strong>${eDate}</strong> for <strong>${eGuests} attendees</strong>.<br><br>
             I am actively monitoring the National Weather Service 7-day point forecast, Storm Prediction Center (SPC) convective outlooks, and egress lead-time calculations so your incident command team is fully prepared before event day.<br><br>
             What forecast trends or preparatory safety protocols would you like to review?
           </div>
@@ -1911,7 +2019,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
       if (qBtn1) {
         qBtn1.onclick = () => sendQuickPrompt(`Fetch the official NWS point forecast for ${address} leading up to ${date}. What are the expected daily highs, lows, precipitation probabilities, and wind gust trends?`);
-        qBtn1.innerHTML = `<span>🌤️ Official NWS Point Forecast & Trends (${date})</span><span class="material-symbols-outlined">send</span>`;
+        qBtn1.innerHTML = `<span>🌤️ Official NWS Point Forecast & Trends (${eDate})</span><span class="material-symbols-outlined">send</span>`;
       }
       if (qBtn2) {
         qBtn2.onclick = () => sendQuickPrompt(`Check the NOAA Storm Prediction Center (SPC) convective outlook and NWS Hazardous Weather Outlook for ${address} around ${date}. Are any severe thunderstorm boundaries or wind threats emerging?`);
@@ -1919,7 +2027,7 @@ Please import and acknowledge these parameters for future decision making and ev
       }
       if (qBtn3) {
         qBtn3.onclick = () => sendQuickPrompt(`Calculate the required evacuation lead time (TET) and lightning trigger radius for ${guests} attendees at ${address} based on expected storm motion speed for ${date}.`);
-        qBtn3.innerHTML = `<span>⏱️ Evacuation Lead Time (TET) for ${guests} Guests</span><span class="material-symbols-outlined">send</span>`;
+        qBtn3.innerHTML = `<span>⏱️ Evacuation Lead Time (TET) for ${eGuests} Guests</span><span class="material-symbols-outlined">send</span>`;
       }
       if (qBtn4) {
         qBtn4.style.display = "flex";
@@ -1943,7 +2051,7 @@ Please import and acknowledge these parameters for future decision making and ev
             </span>
           </div>
           <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
-            <strong>TODAY IS EVENT DAY:</strong> Monitoring live real-time conditions for <strong>${title}</strong> at <strong>${address}</strong> (${guests} guests, 20-Mile Radius Active).<br><br>
+            <strong>TODAY IS EVENT DAY:</strong> Monitoring live real-time conditions for <strong>${eTitle}</strong> at <strong>${eAddress}</strong> (${eGuests} guests, 20-Mile Radius Active).<br><br>
             I am continuously tracking active NWS warnings/watches, SPC mesoscale discussions, Doppler radar storm cell vectors, and lightning arrival times.<br><br>
             What tactical weather safety guidance, shelter trigger advisories, or PA announcement scripts do you need right now?
           </div>
@@ -1954,8 +2062,9 @@ Please import and acknowledge these parameters for future decision making and ev
       if (promptsHeader) promptsHeader.innerText = "Live Tactical Safety & Real-Time Prompts (Today)";
 
       if (qBtn1) {
-        qBtn1.onclick = () => sendQuickPrompt(`Perform an immediate live threat check within a 20-mile radius of ${address} (coordinates ${currentLat.toFixed(4)}, ${currentLon.toFixed(4)}). Are there any active NWS warnings, watches, or SPC mesoscale discussions affecting our venue right now?`);
-        qBtn1.innerHTML = `<span>🔍 Live 20-Mile Threat & Polygon Check (${shortLoc})</span><span class="material-symbols-outlined">send</span>`;
+        const coordPart = (Number.isFinite(currentLat) && Number.isFinite(currentLon)) ? ` (coordinates ${currentLat.toFixed(4)}, ${currentLon.toFixed(4)})` : '';
+        qBtn1.onclick = () => sendQuickPrompt(`Perform an immediate live threat check within a 20-mile radius of ${address}${coordPart}. Are there any active NWS warnings, watches, or SPC mesoscale discussions affecting our venue right now?`);
+        qBtn1.innerHTML = `<span>🔍 Live 20-Mile Threat & Polygon Check (${eShortLoc})</span><span class="material-symbols-outlined">send</span>`;
       }
       if (qBtn2) {
         qBtn2.onclick = () => sendQuickPrompt(`Analyze approaching Doppler radar echoes near ${address}. If convective storm cells are detected, what is their speed, trajectory, distance, and estimated time until arrival at our 8-mile trigger perimeter?`);
@@ -2038,6 +2147,12 @@ Please import and acknowledge these parameters for future decision making and ev
       if (modeSelector) modeSelector.style.display = "none";
       if (alertsList) alertsList.style.display = "none";
 
+      // Defer/clear RainViewer iframe when in >7-day Climatology mode
+      const radarIframeClimo = document.getElementById("radar-iframe");
+      if (radarIframeClimo && radarIframeClimo.src !== "about:blank") {
+        radarIframeClimo.src = "about:blank";
+      }
+
       // Show climatological summary container
       if (climoContainer) climoContainer.style.display = "flex";
 
@@ -2051,27 +2166,25 @@ Please import and acknowledge these parameters for future decision making and ev
       if (bannerTime) bannerTime.innerText = `15-Year Historical Baseline (${daysUntil} Days Out)`;
       if (bannerSub) bannerSub.innerText = `${address} • ${date} • ${daysUntil} Days Away • ${guests} Guests`;
 
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const monthName = monthNames[evtDate.getMonth()] || "Season";
-    const initialThreat = generateSeasonalThreatSummary(monthName, date, currentClimoReport);
+      const initialThreat = generateSeasonalThreatSummary(monthName, date, currentClimoReport);
 
-    if (ctaBox) {
+      if (ctaBox) {
         ctaBox.style.background = "rgba(15, 23, 42, 0.85)";
         ctaBox.style.borderColor = "rgba(56, 189, 248, 0.6)";
         ctaBox.style.color = "#f8fafc";
         ctaBox.innerHTML = `
           <div style="font-size: 0.85rem; font-weight: 800; color: #38bdf8; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
             <span class="material-symbols-outlined" style="font-size: 1.05rem; color: #38bdf8;">calendar_month</span>
-            <span>LONG-TERM SEASONAL PLANNING HORIZON (${daysUntil} DAYS OUT)</span>
+            <span>LONG-TERM SEASONAL PLANNING HORIZON (${escapeHtml(daysUntil)} DAYS OUT)</span>
           </div>
           <div style="line-height: 1.5; font-size: 0.82rem; color: #f1f5f9;">
-            This event is scheduled for <strong style="color: #ffffff; text-decoration: underline decoration-sky-400;">${date}</strong> (${daysUntil} days away), exceeding the National Weather Service's 7-day deterministic forecast window. Live Doppler radar, active warning polygons, and operational countdowns will automatically activate when the event is within 7 days.
+            This event is scheduled for <strong style="color: #ffffff; text-decoration: underline decoration-sky-400;">${escapeHtml(date)}</strong> (${escapeHtml(daysUntil)} days away), exceeding the National Weather Service's 7-day deterministic forecast window. Live Doppler radar, active warning polygons, and operational countdowns will automatically activate when the event is within 7 days.
           </div>
           <div id="cta-seasonal-threat-box" style="margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed rgba(56, 189, 248, 0.35); font-size: 0.80rem; display: flex; align-items: flex-start; gap: 0.4rem; line-height: 1.45;">
             <span class="material-symbols-outlined" style="font-size: 1.05rem; color: #facc15; flex-shrink: 0; margin-top: 1px;">warning</span>
             <div>
-              <strong style="color: #fef08a; text-transform: uppercase; letter-spacing: 0.02em;">Major Threat This Time of Year (${monthName}):</strong>
-              <span id="cta-threat-text" style="color: #f8fafc; margin-left: 0.25rem;">${initialThreat}</span>
+              <strong style="color: #fef08a; text-transform: uppercase; letter-spacing: 0.02em;">Major Threat This Time of Year (${escapeHtml(monthName)}):</strong>
+              <span id="cta-threat-text" style="color: #f8fafc; margin-left: 0.25rem;">${escapeHtml(initialThreat)}</span>
             </div>
           </div>
         `;
@@ -2089,6 +2202,15 @@ Please import and acknowledge these parameters for future decision making and ev
       if (liveContainer) liveContainer.style.display = "flex";
       if (modeSelector) modeSelector.style.display = "none";
       if (alertsList) alertsList.style.display = "block";
+
+      // Populate RainViewer iframe lazily only when a <=7-day venue is active
+      const radarIframeLive = document.getElementById("radar-iframe");
+      if (radarIframeLive && Number.isFinite(currentLat) && Number.isFinite(currentLon)) {
+        const nextRadarUrl = buildRainViewerUrl(currentLat, currentLon);
+        if (radarIframeLive.src !== nextRadarUrl) {
+          radarIframeLive.src = nextRadarUrl;
+        }
+      }
 
       // Hide climatological summary container
       if (climoContainer) climoContainer.style.display = "none";
@@ -2110,6 +2232,18 @@ Please import and acknowledge these parameters for future decision making and ev
   async function handleEventSetupSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
     const btn = document.getElementById('setup-submit-btn');
+    const errBanner = document.getElementById('setup-error-banner');
+    const showSetupError = (htmlMsg) => {
+      if (errBanner) {
+        errBanner.innerHTML = htmlMsg;
+        errBanner.style.display = 'block';
+      }
+    };
+    if (errBanner) {
+      errBanner.style.display = 'none';
+      errBanner.textContent = '';
+    }
+
     btn.innerHTML = `<span class="material-symbols-outlined">sync</span> Resolving Geocode & Radar...`;
     btn.disabled = true;
 
@@ -2121,62 +2255,55 @@ Please import and acknowledge these parameters for future decision making and ev
 
     const todayStr = new Date().toISOString().split('T')[0];
     if (!date || date < todayStr) {
-      alert('Please select today or a future date for your event.');
+      showSetupError('Please select today or a future date for your event.');
       document.getElementById('setup-date').value = todayStr;
       btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Start Weather Safeguard`;
       btn.disabled = false;
       return;
     }
 
-    currentVenueAddress = address;
-    const shortLoc = address.split(',')[0] || address;
-
-    // OpenStreetMap Nominatim Geocoding API - Restrict to US locations covered by NWS
-    let isUS = false;
+    // Backend /api/geocode endpoint - Restrict to US locations covered by NWS
+    let geoData = null;
     try {
-      const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=us,pr,vi,gu,as,mp&addressdetails=1&limit=1&q=${encodeURIComponent(address)}`);
+      const geoRes = await fetch('/api/geocode?q=' + encodeURIComponent(address));
       if (geoRes.ok) {
-        const geoData = await geoRes.json();
-        if (geoData && geoData.length > 0) {
-          const item = geoData[0];
-          const countryCode = (item.address && item.address.country_code) ? item.address.country_code.toLowerCase() : "";
-          if (["us", "pr", "vi", "gu", "as", "mp"].includes(countryCode)) {
-            isUS = true;
-            currentLat = parseFloat(item.lat);
-            currentLon = parseFloat(item.lon);
-          }
-        }
+        geoData = await geoRes.json();
       }
     } catch (err) {
-      console.log('Geocoding network error:', err);
+      console.warn('Geocoding network error:', err);
     }
 
-    if (!isUS) {
-      // Fallback check to inspect country if countrycodes restriction filtered a valid US territory or format
-      try {
-        const fallbackRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=${encodeURIComponent(address)}`);
-        if (fallbackRes.ok) {
-          const fbData = await fallbackRes.json();
-          if (fbData && fbData.length > 0) {
-            const countryCode = (fbData[0].address && fbData[0].address.country_code) ? fbData[0].address.country_code.toLowerCase() : "";
-            if (["us", "pr", "vi", "gu", "as", "mp"].includes(countryCode)) {
-              isUS = true;
-              currentLat = parseFloat(fbData[0].lat);
-              currentLon = parseFloat(fbData[0].lon);
-            }
-          }
-        }
-      } catch (err) {
-        console.log('Fallback geocoding error:', err);
-      }
-    }
-
-    if (!isUS) {
-      alert("🇺🇸 United States Venues Only:\n\nSafeStageWX is built exclusively for venues located in the United States and U.S. territories covered by the National Weather Service (NWS) and NOAA SPC.\n\nPlease enter a valid U.S. street address, city, or venue name (e.g. 'Piedmont Park, Atlanta, GA' or '123 Main St, Denver, CO').");
+    if (!geoData) {
+      showSetupError('<strong>⚠️ Geocoding Service Unavailable:</strong> Unable to verify the venue location right now. Please try again in a moment.');
       btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Start Weather Safeguard`;
       btn.disabled = false;
       return;
     }
+
+    if (geoData.found && !geoData.is_us) {
+      const countryText = geoData.country ? ` (<strong>${escapeHtml(geoData.country)}</strong>)` : '';
+      showSetupError(`<strong>🇺🇸 United States Venues Only:</strong> "${escapeHtml(address)}" resolved outside U.S. NWS jurisdiction${countryText}. SafeStageWX is built exclusively for venues located in the United States and U.S. territories covered by the National Weather Service (NWS) and NOAA SPC. Please enter a valid U.S. street address, city, or venue name (e.g. 'Piedmont Park, Atlanta, GA' or '123 Main St, Denver, CO').`);
+      btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Start Weather Safeguard`;
+      btn.disabled = false;
+      return;
+    }
+
+    const parsedLat = Number(geoData.lat);
+    const parsedLon = Number(geoData.lon);
+    if (!geoData.found || !geoData.is_us || !Number.isFinite(parsedLat) || !Number.isFinite(parsedLon)) {
+      showSetupError(`<strong>🇺🇸 United States Venues Only:</strong> Could not locate a U.S. venue matching "${escapeHtml(address)}". SafeStageWX is built exclusively for venues located in the United States and U.S. territories covered by the National Weather Service (NWS) and NOAA SPC. Please enter a valid U.S. street address, city, or venue name (e.g. 'Piedmont Park, Atlanta, GA' or '123 Main St, Denver, CO').`);
+      btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Start Weather Safeguard`;
+      btn.disabled = false;
+      return;
+    }
+
+    currentLat = parsedLat;
+    currentLon = parsedLon;
+    const resolvedAddress = (typeof geoData.display_name === 'string' && geoData.display_name.trim())
+      ? geoData.display_name.trim()
+      : address;
+    currentVenueAddress = resolvedAddress;
+    const shortLoc = resolvedAddress.split(',')[0] || resolvedAddress;
 
     // Update Header Badge
     document.getElementById('hdr-loc-badge').innerText = `${shortLoc} (${currentLat.toFixed(3)}° N)`;
@@ -2186,78 +2313,39 @@ Please import and acknowledge these parameters for future decision making and ev
     if (starPin) starPin.innerText = `⭐ ${shortLoc}`;
 
     // Update Venue Address Display
-    document.getElementById('venue-address-display').innerText = `⭐ ${address} (${currentLat.toFixed(3)}° N, ${currentLon.toFixed(3)}° W)`;
-
-    // Update Radar Iframe
-    const radarIframe = document.getElementById('radar-iframe');
-    if (radarIframe) {
-      radarIframe.src = `https://www.rainviewer.com/map.html?loc=${currentLat},${currentLon},9&oScheme=2&settings=1&base=1&radar=1&colors=1&theme=dark`;
-    }
+    document.getElementById('venue-address-display').innerText = `⭐ ${resolvedAddress} (${currentLat.toFixed(3)}° N, ${currentLon.toFixed(3)}° W)`;
 
     // Update Status Banner
     document.getElementById('banner-event-title').innerText = `${title} (${shortLoc})`;
     const guestsText = (guests && guests > 0) ? ` • ${guests} Guests` : "";
     const timeText = time ? ` @ ${time}` : "";
-    document.getElementById('banner-event-sub').innerText = `${address} • ${date}${timeText}${guestsText}`;
+    document.getElementById('banner-event-sub').innerText = `${resolvedAddress} • ${date}${timeText}${guestsText}`;
 
     // Update Tab 3 Venue Map Title & OpenStreetMap iframe
     const tab3Title = document.getElementById('tab3-venue-title');
     if (tab3Title) {
-      tab3Title.innerHTML = `<span class="material-symbols-outlined" style="color: var(--accent);">location_on</span> ${address}`;
+      tab3Title.innerHTML = `<span class="material-symbols-outlined" style="color: var(--accent);">location_on</span> ${escapeHtml(resolvedAddress)}`;
     }
     const tab3Iframe = document.getElementById('tab3-venue-iframe');
     if (tab3Iframe) {
-      tab3Iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(currentLon-0.015).toFixed(4)}%2C${(currentLat-0.01).toFixed(4)}%2C${(currentLon+0.015).toFixed(4)}%2C${(currentLat+0.01).toFixed(4)}&amp;layer=mapnik&amp;marker=${currentLat}%2C${currentLon}`;
+      tab3Iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(currentLon-0.015).toFixed(4)}%2C${(currentLat-0.01).toFixed(4)}%2C${(currentLon+0.015).toFixed(4)}%2C${(currentLat+0.01).toFixed(4)}&layer=mapnik&marker=${currentLat}%2C${currentLon}`;
     }
-
-    // Quick agent query buttons updated dynamically in updateAIAssistantForDateHorizon
-
-    // AI Assistant Tab 2 welcome message updated dynamically in applyEventDateAndUIMode
 
     // Update Attendee Count in Lead Time Calculator & recalculate
     document.getElementById('attendees-count').value = guests > 0 ? guests : "";
     calculateEvacTime();
 
-    // Apply Climatological Summary or Live Threat Monitor based on date
-    await applyEventDateAndUIMode(date, title, address, guests);
+    // Apply Climatological Summary or Live Threat Monitor based on date (also lazily loads RainViewer for <=7-day events)
+    await applyEventDateAndUIMode(date, title, resolvedAddress, guests);
 
     // Save in LocalStorage
-    localStorage.setItem('safestagewx_event', JSON.stringify({ title, address, date, time, guests, lat: currentLat, lon: currentLon }));
+    localStorage.setItem('safestagewx_event', JSON.stringify({ title, address: resolvedAddress, date, time, guests, lat: currentLat, lon: currentLon }));
 
     btn.innerHTML = `<span class="material-symbols-outlined">bolt</span> Start Weather Safeguard`;
     btn.disabled = false;
     closeEventSetupModal();
   }
 
-  function getCallToActionForAlerts(events) {
-    if (!events || events.length === 0) {
-      return "✅ <strong>STATUS NORMAL:</strong> Maintain standard weather monitoring. No active threat polygons at venue coordinates.";
-    }
-    
-    const ctaParts = [];
-    const lowerEvents = events.map(e => e.toLowerCase()).join(' ');
-
-    if (lowerEvents.includes('heat')) {
-      ctaParts.push("💧 <strong>Heat Safety:</strong> Direct guests to stay in cool shaded or indoor areas and provide hydration/water stations to avoid heat stroke.");
-    }
-    if (lowerEvents.includes('thunderstorm') || lowerEvents.includes('lightning') || lowerEvents.includes('tornado') || lowerEvents.includes('storm')) {
-      ctaParts.push("⚡ <strong>Severe Weather / Lightning:</strong> Direct guests to permanent indoor sturdy shelter and prepare PA broadcast.");
-    }
-    if (lowerEvents.includes('wind') || lowerEvents.includes('gale') || lowerEvents.includes('squall')) {
-      ctaParts.push("💨 <strong>High Wind Action:</strong> Lower stage lighting trusses, secure temporary tents/decorations, and enforce 35 MPH stage wind limit.");
-    }
-    if (lowerEvents.includes('flood')) {
-      ctaParts.push("🌊 <strong>Flood Action:</strong> Keep guests away from low-lying areas and ensure clear egress paths to elevated ground.");
-    }
-    if (ctaParts.length === 0) {
-      ctaParts.push("⚠️ <strong>Safety Action:</strong> Review venue Emergency Action Plan, make PA advisory broadcast, and prepare event staff for safety procedures.");
-    }
-
-    return `📢 <strong>RECOMMENDED SAFETY ACTION:</strong><br>${ctaParts.join('<br>')}`;
-  }
-
-  // Live NWS Alert Polygon Checker for Coordinates
-  
   // ==================== LONG-TERM CLIMATOLOGY & ENSO ENGINE ====================
   let annualChartInstance = null;
   let distChartInstance = null;
@@ -2285,10 +2373,15 @@ Please import and acknowledge these parameters for future decision making and ev
       climoBtn.style.color = "var(--text-secondary)";
       liveCont.style.display = "flex";
       climoCont.style.display = "none";
+      const radarIframe = document.getElementById("radar-iframe");
+      if (radarIframe && (!radarIframe.src || radarIframe.src === "about:blank") && Number.isFinite(currentLat) && Number.isFinite(currentLon)) {
+        radarIframe.src = buildRainViewerUrl(currentLat, currentLon);
+      }
     }
   }
 
   async function loadClimatologyReport(lat = currentLat, lon = currentLon, targetDateStr = null, address = currentVenueAddress, guests = 100) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const dateInput = targetDateStr || (document.getElementById("setup-date") ? document.getElementById("setup-date").value : "2026-08-13");
     
     // Calculate days until event
@@ -2313,7 +2406,7 @@ Please import and acknowledge these parameters for future decision making and ev
         bTag.style.background = "rgba(56, 189, 248, 0.18)";
         bTag.style.color = "#38bdf8";
         bTag.style.borderColor = "#38bdf8";
-        bTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">calendar_month</span> 🗓️ CLIMATOLOGICAL SUMMARY (${daysUntil} Days Out)`;
+        bTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">calendar_month</span> 🗓️ CLIMATOLOGICAL SUMMARY (${escapeHtml(daysUntil)} Days Out)`;
       }
     } else {
       switchThreatViewMode("live");
@@ -2348,7 +2441,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
     const annualDesc = document.getElementById("annual-spotlight-desc");
     if (annualDesc) {
-      annualDesc.innerHTML = `⭐ <strong>Event Spotlight (${dateInput}):</strong> Your event falls in the <strong>${report.annual_position_desc}</strong> for ${report.location}. Typical daytime highs range from <strong>${m.temp_high.p10}°F to ${m.temp_high.p90}°F</strong> (median: ${m.temp_high.median}°F).`;
+      annualDesc.innerHTML = `⭐ <strong>Event Spotlight (${escapeHtml(dateInput)}):</strong> Your event falls in the <strong>${escapeHtml(report.annual_position_desc)}</strong> for ${escapeHtml(report.location)}. Typical daytime highs range from <strong>${escapeHtml(m.temp_high.p10)}°F to ${escapeHtml(m.temp_high.p90)}°F</strong> (median: ${escapeHtml(m.temp_high.median)}°F).`;
     }
 
     const ctaThreatText = document.getElementById("cta-threat-text");
@@ -2384,7 +2477,7 @@ Please import and acknowledge these parameters for future decision making and ev
     if (ensoHead) ensoHead.innerText = `Active Phase: ${enso.enso_phase} (${enso.advisory_headline || "NOAA Advisory"})`;
     const ensoBody = document.getElementById("enso-teleconnection-body");
     if (ensoBody) {
-      ensoBody.innerHTML = `<strong>${report.region} Regional Impact in ${report.month_name}:</strong><br>• Temperature: ${enso.temperature_anomaly}<br>• Precipitation: ${enso.precipitation_anomaly}<br>• <strong>Event Planning Takeaway:</strong> ${enso.operational_action}`;
+      ensoBody.innerHTML = `<strong>${escapeHtml(report.region)} Regional Impact in ${escapeHtml(report.month_name)}:</strong><br>• Temperature: ${escapeHtml(enso.temperature_anomaly)}<br>• Precipitation: ${escapeHtml(enso.precipitation_anomaly)}<br>• <strong>Event Planning Takeaway:</strong> ${escapeHtml(enso.operational_action)}`;
     }
     const tropBox = document.getElementById("enso-tropical-box");
     const tropText = document.getElementById("enso-tropical-text");
@@ -2418,12 +2511,12 @@ Please import and acknowledge these parameters for future decision making and ev
       sList.innerHTML = report.hazards.map(h => `
         <div style="background: var(--bg); border: 1px solid var(--border); border-left: 4px solid ${h.level === "HIGH" || h.level === "EXTREME" ? "#ef4444" : "#f59e0b"}; padding: 0.6rem 0.75rem; border-radius: 6px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">${h.title}</div>
-            <span class="status-tag" style="font-size: 0.68rem; background: ${h.level === "HIGH" || h.level === "EXTREME" ? "rgba(239,68,68,0.15)" : "rgba(245,158,11,0.15)"}; color: ${h.level === "HIGH" || h.level === "EXTREME" ? "#dc2626" : "#d97706"};">${h.level} RISK</span>
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(h.title)}</div>
+            <span class="status-tag" style="font-size: 0.68rem; background: ${h.level === "HIGH" || h.level === "EXTREME" ? "rgba(239,68,68,0.15)" : "rgba(245,158,11,0.15)"}; color: ${h.level === "HIGH" || h.level === "EXTREME" ? "#dc2626" : "#d97706"};">${escapeHtml(h.level)} RISK</span>
           </div>
-          <div style="font-size: 0.74rem; color: var(--text-secondary); margin: 0.25rem 0;">${h.stat_callout}</div>
+          <div style="font-size: 0.74rem; color: var(--text-secondary); margin: 0.25rem 0;">${escapeHtml(h.stat_callout)}</div>
           <ul style="margin: 0.35rem 0 0 1rem; padding: 0; font-size: 0.74rem; color: var(--text-primary); line-height: 1.45;">
-            ${h.safeguards.map(s => `<li>${s}</li>`).join("")}
+            ${(h.safeguards || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}
           </ul>
         </div>
       `).join("");
@@ -2567,7 +2660,53 @@ Please import and acknowledge these parameters for future decision making and ev
   }
   // ==================== END CLIMATOLOGY ENGINE ====================
 
+  function renderNwsUnavailableBanner(detailMsg = "") {
+    const bannerTag = document.getElementById("banner-tag");
+    const alertsList = document.getElementById("active-alerts-list");
+    const ctaBox = document.getElementById("call-to-action-box");
+    const mdStatus = document.getElementById("md-status");
+
+    const fallbackDesc = detailMsg || "Unable to reach National Weather Service telemetry right now. Do not assume clear weather — verify active warnings, watches, and radar directly on weather.gov or NOAA Weather Radio.";
+
+    if (bannerTag) {
+      bannerTag.style.background = "rgba(245, 158, 11, 0.22)";
+      bannerTag.style.color = "#fcd34d";
+      bannerTag.style.border = "1px solid #f59e0b";
+      bannerTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">cloud_off</span> ⚠️ NWS DATA TEMPORARILY UNAVAILABLE`;
+    }
+    if (alertsList) {
+      alertsList.style.display = "block";
+      alertsList.style.color = "#fde68a";
+      alertsList.innerHTML = `⚠️ <strong>NWS Data Temporarily Unavailable</strong> — check <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" style="color: #fde047; text-decoration: underline;">weather.gov</a> directly for active warnings.`;
+    }
+    if (ctaBox) {
+      ctaBox.style.background = "rgba(15, 23, 42, 0.85)";
+      ctaBox.style.borderColor = "rgba(245, 158, 11, 0.65)";
+      ctaBox.style.color = "#fef3c7";
+      ctaBox.innerHTML = `
+        <div style="font-size: 0.85rem; font-weight: 800; color: #fcd34d; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
+          <span class="material-symbols-outlined" style="font-size: 1.1rem;">cloud_off</span>
+          <span>NWS Data Temporarily Unavailable — check weather.gov directly</span>
+        </div>
+        <div style="line-height: 1.5; font-size: 0.82rem; color: #fef3c7;">
+          ${escapeHtml(fallbackDesc)}
+        </div>
+        <div style="margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed rgba(245, 158, 11, 0.4); font-size: 0.78rem; color: #fde68a; display: flex; align-items: flex-start; gap: 0.4rem; line-height: 1.45;">
+          <span class="material-symbols-outlined" style="font-size: 1rem; color: #f59e0b; flex-shrink: 0; margin-top: 1px;">open_in_new</span>
+          <div>
+            <strong style="color: #ffffff;">Immediate Safety Action:</strong> Check <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" style="color: #fde047; text-decoration: underline;">weather.gov</a> directly and monitor NOAA Weather Radio / local emergency channels until live NWS data recovers.
+          </div>
+        </div>
+      `;
+    }
+    if (mdStatus) {
+      mdStatus.style.color = "#f59e0b";
+      mdStatus.innerText = "⚠️ NWS Unavailable";
+    }
+  }
+
   async function loadCurrentThreat(lat = currentLat, lon = currentLon, dateStr = "", isToday = true) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const bannerTag = document.getElementById("banner-tag");
     const alertsList = document.getElementById("active-alerts-list");
     const ctaBox = document.getElementById("call-to-action-box");
@@ -2575,16 +2714,26 @@ Please import and acknowledge these parameters for future decision making and ev
 
     try {
       const res = await fetch(`/api/current-threat?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&event_date=${encodeURIComponent(dateStr)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data || data.status !== "success") return;
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = null;
+      }
+
+      if (res.status === 503 || !res.ok || !data || data.status === "unavailable" || data.status !== "success") {
+        const msg = (data && (data.description || data.detail || data.message)) || "";
+        renderNwsUnavailableBanner(msg);
+        return;
+      }
 
       const sev = data.severity || "MONITORING";
-      const icon = data.icon || "bolt";
+      const safeIcon = sanitizeMaterialIcon(data.icon, "bolt");
       const headline = data.headline || "Active Weather Monitoring";
       const desc = data.description || "Monitoring conditions for event hours.";
       const action = data.action || "Maintain standard situational awareness.";
-      const alerts = data.active_alerts || [];
+      const shortForecast = data.short_forecast || "";
+      const alerts = Array.isArray(data.active_alerts) ? data.active_alerts : [];
 
       // 1. Update Banner Tag
       if (bannerTag) {
@@ -2597,7 +2746,7 @@ Please import and acknowledge these parameters for future decision making and ev
           bannerTag.style.background = "rgba(234, 179, 8, 0.2)";
           bannerTag.style.color = "#fde047";
           bannerTag.style.border = "1px solid #eab308";
-          bannerTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">${icon}</span> ⚡ ${isToday ? "CURRENT THREAT (TODAY)" : "EVENT DAY THREAT"}: ${data.short_forecast || 'ELEVATED'}`;
+          bannerTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">${escapeHtml(safeIcon)}</span> ⚡ ${isToday ? "CURRENT THREAT (TODAY)" : "EVENT DAY THREAT"}: ${escapeHtml(shortForecast || 'ELEVATED')}`;
         } else {
           bannerTag.style.background = "rgba(16, 185, 129, 0.2)";
           bannerTag.style.color = "#6ee7b7";
@@ -2611,7 +2760,7 @@ Please import and acknowledge these parameters for future decision making and ev
         if (alerts.length > 0) {
           alertsList.style.display = "block";
           alertsList.style.color = sev === "CRITICAL" ? "#fee2e2" : "#fef08a";
-          alertsList.innerHTML = `🚨 <strong>Active NWS Bulletins (${lat.toFixed(3)}° N, ${lon.toFixed(3)}° W):</strong> ${alerts.join(" • ")}`;
+          alertsList.innerHTML = `🚨 <strong>Active NWS Bulletins (${lat.toFixed(3)}° N, ${lon.toFixed(3)}° W):</strong> ${alerts.map(a => escapeHtml(a)).join(" • ")}`;
         } else {
           alertsList.style.display = "block";
           alertsList.style.color = "#a7f3d0";
@@ -2626,16 +2775,16 @@ Please import and acknowledge these parameters for future decision making and ev
         ctaBox.style.color = "#f8fafc";
         ctaBox.innerHTML = `
           <div style="font-size: 0.85rem; font-weight: 800; color: ${sev === 'CRITICAL' ? '#fca5a5' : (sev === 'HIGH' || sev === 'ELEVATED' ? '#facc15' : '#6ee7b7')}; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
-            <span class="material-symbols-outlined" style="font-size: 1.1rem;">${icon}</span>
-            <span>${isToday ? "CURRENT THREAT (TODAY'S EVENT):" : `UPCOMING FORECAST THREAT (${data.short_forecast || 'EVENT DAY'}):`}</span>
+            <span class="material-symbols-outlined" style="font-size: 1.1rem;">${escapeHtml(safeIcon)}</span>
+            <span>${isToday ? "CURRENT THREAT (TODAY'S EVENT):" : `UPCOMING FORECAST THREAT (${escapeHtml(shortForecast || 'EVENT DAY')}):`}</span>
           </div>
           <div style="line-height: 1.5; font-size: 0.82rem; color: #f1f5f9;">
-            <strong style="color: #ffffff;">${headline}:</strong> ${desc}
+            <strong style="color: #ffffff;">${escapeHtml(headline)}:</strong> ${escapeHtml(desc)}
           </div>
           <div style="margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed rgba(250, 204, 21, 0.35); font-size: 0.78rem; color: #fef9c3; display: flex; align-items: flex-start; gap: 0.4rem; line-height: 1.45;">
             <span class="material-symbols-outlined" style="font-size: 1rem; color: #facc15; flex-shrink: 0; margin-top: 1px;">shield</span>
             <div>
-              <strong style="color: #ffffff;">Immediate Operational Protocol:</strong> ${action}
+              <strong style="color: #ffffff;">Immediate Operational Protocol:</strong> ${escapeHtml(action)}
             </div>
           </div>
         `;
@@ -2657,116 +2806,58 @@ Please import and acknowledge these parameters for future decision making and ev
 
     } catch (err) {
       console.warn("Failed to load current threat:", err);
-      await checkLiveNWSAlerts(lat, lon);
-    }
-  }
-
-  async function checkLiveNWSAlerts(lat = currentLat, lon = currentLon) {
-    try {
-      const dateInput = document.getElementById("setup-date") ? document.getElementById("setup-date").value : "";
-      if (dateInput) {
-        const today = new Date();
-        today.setHours(12, 0, 0, 0);
-        const evtDate = new Date(dateInput + "T12:00:00");
-        const daysUntil = Math.round((evtDate - today) / (1000 * 60 * 60 * 24));
-        if (daysUntil > 7) {
-          return; // Outside 7-day forecast window: do not fetch or display live warnings
-        }
-      }
-      const res = await fetch(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`, {
-        headers: { 'User-Agent': 'SafeStageWX (event-weather-safeguard)' }
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const features = data.features || [];
-      const bannerTag = document.getElementById('banner-tag');
-      const alertsList = document.getElementById('active-alerts-list');
-      const ctaBox = document.getElementById('call-to-action-box');
-      const mdStatus = document.getElementById('md-status');
-
-      if (features.length > 0) {
-        const events = features.map(f => f.properties.event).filter(Boolean);
-        const eventSummary = events.join(' • ');
-        
-        bannerTag.style.background = 'rgba(239, 68, 68, 0.25)';
-        bannerTag.style.color = '#fca5a5';
-        bannerTag.style.border = '1px solid #ef4444';
-        bannerTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">warning</span> ⚠️ WARNING POLYGON ACTIVE`;
-        
-        if (alertsList) {
-          alertsList.style.display = 'block';
-          alertsList.style.color = '#fee2e2';
-          alertsList.innerHTML = `🚨 <strong>Active NWS Warnings at Venue (${lat.toFixed(3)}° N, ${lon.toFixed(3)}° W):</strong> ${eventSummary}`;
-        }
-        if (ctaBox) {
-          ctaBox.style.background = 'rgba(234, 179, 8, 0.18)';
-          ctaBox.style.borderColor = '#facc15';
-          ctaBox.style.color = '#fef9c3';
-          ctaBox.innerHTML = getCallToActionForAlerts(events);
-        }
-        if (mdStatus) {
-          mdStatus.style.color = '#ef4444';
-          mdStatus.innerText = `⚠️ ${events[0] || 'Active Polygon'}`;
-        }
-      } else {
-        bannerTag.style.background = 'rgba(16, 185, 129, 0.2)';
-        bannerTag.style.color = '#6ee7b7';
-        bannerTag.style.border = '1px solid #10b981';
-        bannerTag.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">check_circle</span> CLEAR / MONITORING`;
-        
-        if (alertsList) {
-          alertsList.style.display = 'block';
-          alertsList.style.color = '#a7f3d0';
-          alertsList.innerHTML = `✅ No active NWS warning polygons directly affecting coordinates.`;
-        }
-        if (ctaBox) {
-          ctaBox.style.background = 'rgba(16, 185, 129, 0.18)';
-          ctaBox.style.borderColor = '#10b981';
-          ctaBox.style.color = '#ecfdf5';
-          ctaBox.innerHTML = getCallToActionForAlerts([]);
-        }
-        if (mdStatus) {
-          mdStatus.style.color = 'var(--text-primary)';
-          mdStatus.innerText = 'No Active Polygon';
-        }
-      }
-    } catch (err) {
-      console.log('NWS alert fetch error:', err);
+      renderNwsUnavailableBanner();
     }
   }
 
   async function renderSavedEventUI(evt) {
     if (!evt) return;
     const title = evt.title || "Event";
-    const address = evt.address || "Location";
+    let address = evt.address || "Location";
     const date = evt.date || "";
     const time = evt.time || "";
     const guests = parseInt(evt.guests) || 0;
     currentVenueAddress = address;
 
-    if (evt.lat && evt.lon) {
-      currentLat = evt.lat;
-      currentLon = evt.lon;
+    const savedLat = Number(evt.lat);
+    const savedLon = Number(evt.lon);
+    if (evt.lat != null && evt.lon != null && Number.isFinite(savedLat) && Number.isFinite(savedLon)) {
+      currentLat = savedLat;
+      currentLon = savedLon;
+    } else {
+      currentLat = null;
+      currentLon = null;
     }
 
-    // If stored coordinates are default Savannah fallback while address is different, or if lat/lon are missing, re-geocode address dynamically!
-    const isDefaultSavannahCoords = (Math.abs(currentLat - 32.0008) < 0.005 && Math.abs(currentLon - (-80.9735)) < 0.005);
+    // If stored coordinates are default Savannah fallback while address is different, or if lat/lon are missing, re-geocode via /api/geocode
+    const isDefaultSavannahCoords = Number.isFinite(currentLat) && Number.isFinite(currentLon) && (Math.abs(currentLat - 32.0008) < 0.005 && Math.abs(currentLon - (-80.9735)) < 0.005);
     const isSavannahAddress = address.toLowerCase().includes('savannah') || address.toLowerCase().includes('wilmington island');
 
-    if (!evt.lat || !evt.lon || (isDefaultSavannahCoords && !isSavannahAddress)) {
+    if (!Number.isFinite(currentLat) || !Number.isFinite(currentLon) || (isDefaultSavannahCoords && !isSavannahAddress)) {
       try {
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+        const geoRes = await fetch('/api/geocode?q=' + encodeURIComponent(address));
         if (geoRes.ok) {
           const geoData = await geoRes.json();
-          if (geoData && geoData.length > 0) {
-            currentLat = parseFloat(geoData[0].lat);
-            currentLon = parseFloat(geoData[0].lon);
+          const pLat = Number(geoData?.lat);
+          const pLon = Number(geoData?.lon);
+          if (geoData && geoData.found && geoData.is_us && Number.isFinite(pLat) && Number.isFinite(pLon)) {
+            currentLat = pLat;
+            currentLon = pLon;
+            if (typeof geoData.display_name === 'string' && geoData.display_name.trim()) {
+              address = geoData.display_name.trim();
+              currentVenueAddress = address;
+            }
             localStorage.setItem('safestagewx_event', JSON.stringify({ title, address, date, time, guests, lat: currentLat, lon: currentLon }));
           }
         }
       } catch (err) {
         console.warn('Geocoding retry failed, using existing coordinates:', err);
       }
+    }
+
+    if (!Number.isFinite(currentLat) || !Number.isFinite(currentLon)) {
+      openEventSetupModal();
+      return;
     }
 
     const shortLoc = address.split(',')[0] || address;
@@ -2781,12 +2872,6 @@ Please import and acknowledge these parameters for future decision making and ev
     // Update Venue Address Display
     document.getElementById('venue-address-display').innerText = `⭐ ${address} (${currentLat.toFixed(3)}° N, ${currentLon.toFixed(3)}° W)`;
 
-    // Update Radar Iframe
-    const radarIframe = document.getElementById('radar-iframe');
-    if (radarIframe) {
-      radarIframe.src = `https://www.rainviewer.com/map.html?loc=${currentLat},${currentLon},9&oScheme=2&settings=1&base=1&radar=1&colors=1&theme=dark`;
-    }
-
     // Update Status Banner
     document.getElementById('banner-event-title').innerText = `${title} (${shortLoc})`;
     const guestsText = (guests && guests > 0) ? ` • ${guests} Guests` : "";
@@ -2796,22 +2881,18 @@ Please import and acknowledge these parameters for future decision making and ev
     // Update Tab 3 Venue Map Title & OpenStreetMap iframe
     const tab3Title = document.getElementById('tab3-venue-title');
     if (tab3Title) {
-      tab3Title.innerHTML = `<span class="material-symbols-outlined" style="color: var(--accent);">location_on</span> ${address}`;
+      tab3Title.innerHTML = `<span class="material-symbols-outlined" style="color: var(--accent);">location_on</span> ${escapeHtml(address)}`;
     }
     const tab3Iframe = document.getElementById('tab3-venue-iframe');
     if (tab3Iframe) {
-      tab3Iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(currentLon-0.015).toFixed(4)}%2C${(currentLat-0.01).toFixed(4)}%2C${(currentLon+0.015).toFixed(4)}%2C${(currentLat+0.01).toFixed(4)}&amp;layer=mapnik&amp;marker=${currentLat}%2C${currentLon}`;
+      tab3Iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(currentLon-0.015).toFixed(4)}%2C${(currentLat-0.01).toFixed(4)}%2C${(currentLon+0.015).toFixed(4)}%2C${(currentLat+0.01).toFixed(4)}&layer=mapnik&marker=${currentLat}%2C${currentLon}`;
     }
-
-    // Quick agent query buttons updated dynamically in updateAIAssistantForDateHorizon
-
-    // AI Assistant Tab 2 welcome message updated dynamically in applyEventDateAndUIMode
 
     // Update Attendee Count
     document.getElementById('attendees-count').value = guests > 0 ? guests : "";
     calculateEvacTime();
 
-    // Apply Climatological Summary or Live Threat Monitor based on date
+    // Apply Climatological Summary or Live Threat Monitor based on date (also lazily loads RainViewer for <=7-day events)
     await applyEventDateAndUIMode(date, title, address, guests);
   }
 
@@ -2859,7 +2940,7 @@ Please import and acknowledge these parameters for future decision making and ev
   async function handleChatSubmit(e) {
     e.preventDefault();
     const inputEl = document.getElementById('chat-input');
-    const text = inputEl.value.trim();
+    const text = inputEl.value.trim().slice(0, 2000);
     if (!text) return;
 
     inputEl.value = '';
@@ -2871,8 +2952,38 @@ Please import and acknowledge these parameters for future decision making and ev
       const res = await fetch('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, user_id: 'safestagewx-user' })
+        body: JSON.stringify({ message: text, user_id: getSessionUserId() })
       });
+
+      if (!res.ok) {
+        let serverDetail = '';
+        try {
+          const errJson = await res.json();
+          if (typeof errJson?.reply === 'string') serverDetail = errJson.reply;
+          else if (typeof errJson?.detail === 'string') serverDetail = errJson.detail;
+          else if (typeof errJson?.error === 'string') serverDetail = errJson.error;
+        } catch (_) {}
+
+        let friendlyMsg = '';
+        if (res.status === 429) {
+          friendlyMsg = serverDetail || 'Rate limit reached. Please wait a moment before sending another message.';
+        } else if (res.status === 413) {
+          friendlyMsg = serverDetail || 'Message payload is too large. Please shorten your request (max 2,000 characters).';
+        } else if (res.status === 422) {
+          friendlyMsg = serverDetail || 'Invalid request. Please check your message (1–2,000 characters) and try again.';
+        } else if (res.status === 503) {
+          friendlyMsg = serverDetail || 'The AI assistant is temporarily unavailable. Please try again shortly.';
+        } else {
+          friendlyMsg = serverDetail || `Assistant request failed (HTTP ${res.status}). Please try again.`;
+        }
+
+        agentMsgEl.innerHTML = '';
+        const errSpan = document.createElement('span');
+        errSpan.style.color = 'var(--danger-text)';
+        errSpan.textContent = friendlyMsg;
+        agentMsgEl.appendChild(errSpan);
+        return;
+      }
 
       const data = await res.json();
       agentMsgEl.innerHTML = '';
@@ -2898,10 +3009,14 @@ Please import and acknowledge these parameters for future decision making and ev
       } else if (data.reply) {
         agentMsgEl.innerHTML = formatMarkdownToHTML(data.reply);
       } else {
-        agentMsgEl.innerText = "(No response content returned)";
+        agentMsgEl.textContent = "(No response content returned)";
       }
     } catch (err) {
-      agentMsgEl.innerHTML = `<span style="color: var(--danger-text);">Error reaching agent: ${err.message}</span>`;
+      agentMsgEl.innerHTML = '';
+      const errSpan = document.createElement('span');
+      errSpan.style.color = 'var(--danger-text)';
+      errSpan.textContent = `Error reaching agent: ${err?.message || 'Network error'}`;
+      agentMsgEl.appendChild(errSpan);
     }
   }
 
@@ -2910,7 +3025,11 @@ Please import and acknowledge these parameters for future decision making and ev
     const div = document.createElement('div');
     div.className = `chat-msg ${sender}`;
     if (typeof content === 'string') {
-      div.innerHTML = content;
+      if (sender === 'user') {
+        div.textContent = content;
+      } else {
+        div.innerHTML = content;
+      }
     } else if (content) {
       div.appendChild(content);
     }
@@ -3044,8 +3163,7 @@ Please import and acknowledge these parameters for future decision making and ev
     let inList = false;
 
     function inlineFormat(str) {
-      return str
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      return escapeHtml(str)
         .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #ffffff; font-weight: 700;">$1</strong>')
         .replace(/\*(.*?)\*/g, '<em style="color: #cbd5e1;">$1</em>')
         .replace(/`([^`]+)`/g, '<code style="background: rgba(255,255,255,0.12); padding: 1px 4px; border-radius: 4px; font-family: monospace; font-size: 0.88em; color: #38bdf8;">$1</code>');

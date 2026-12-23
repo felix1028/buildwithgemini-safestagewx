@@ -12,7 +12,5 @@ This file contains key environment and Git authentication instructions for Antig
     *   Always use the SSH remote URL (`git@github...`) for git pushes rather than HTTPS.
 
 ## Project Running Details
-*   **GCP Project**: `safestagewx`
-*   **GCS Bucket**: `safestagewx-static-assets`
-*   **Local Backend Port**: `8080` (runs the agent via `uvx google-agents-cli playground` or `uv run agents-cli playground`)
-*   **Local Frontend Port**: `8081` (runs the custom frontend proxy via `uv run python3 frontend/main.py`)
+*   **Hosting**: Single-container FastAPI + Google ADK app targeting free Hugging Face Spaces Docker (`PORT=7860`, `GOOGLE_GENAI_USE_VERTEXAI=FALSE`).
+*   **Local Run**: `cd event-weather-safeguard && uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 7860` (requires a free Google AI Studio `GEMINI_API_KEY` in `.env` for `/chat`).

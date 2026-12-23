@@ -21,16 +21,102 @@ analysis, and actionable site preparedness recommendations for outdoor events.
 
 from __future__ import annotations
 
+import asyncio
+import collections
 import datetime
+import logging
 import math
 import re
+import time
 from typing import Any
 
 import httpx
 
-# In-memory cache for ENSO and Climatology results
+logger = logging.getLogger("safestagewx.climatology")
+
+USER_AGENT = "SafeStageWX/1.0 (+https://github.com/felix1028/buildwithgemini-safestagewx)"
+
+# Shared lazy httpx.AsyncClient (closed on FastAPI lifespan shutdown).
+_HTTP_CLIENT: httpx.AsyncClient | None = None
+_HTTP_CLIENT_LOOP: asyncio.AbstractEventLoop | None = None
+
+# Bounded LRU cache for 15-year Open-Meteo archive series, keyed by (round(lat, 2), round(lon, 2)).
+ARCHIVE_CACHE_MAX = 64
+ARCHIVE_CACHE_TTL_SECONDS = 86400
+_ARCHIVE_CACHE: collections.OrderedDict[
+    tuple[float, float], tuple[float, dict[str, Any]]
+] = collections.OrderedDict()
+
+# In-memory cache for NOAA CPC ENSO status (24h TTL; never caches failed fetches).
+ENSO_CACHE_TTL_SECONDS = 86400
 _ENSO_CACHE: dict[str, Any] = {}
-_CLIMO_CACHE: dict[str, Any] = {}
+
+_MONTH_ABBR = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+_MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+]
+
+
+def get_http_client() -> httpx.AsyncClient:
+    """Returns a shared async HTTP client with compliant User-Agent and connection pooling."""
+    global _HTTP_CLIENT, _HTTP_CLIENT_LOOP
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+
+    if (
+        _HTTP_CLIENT is None
+        or _HTTP_CLIENT.is_closed
+        or (current_loop is not None and _HTTP_CLIENT_LOOP is not current_loop)
+    ):
+        _HTTP_CLIENT = httpx.AsyncClient(
+            headers={"User-Agent": USER_AGENT},
+            timeout=httpx.Timeout(15.0, connect=5.0),
+            limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
+        )
+        _HTTP_CLIENT_LOOP = current_loop
+    return _HTTP_CLIENT
+
+
+async def close_http_client() -> None:
+    """Closes the shared async HTTP client on server shutdown."""
+    global _HTTP_CLIENT, _HTTP_CLIENT_LOOP
+    client = _HTTP_CLIENT
+    _HTTP_CLIENT = None
+    _HTTP_CLIENT_LOOP = None
+    if client is not None and not client.is_closed:
+        await client.aclose()
+
+
+def _archive_cache_get(key: tuple[float, float]) -> dict[str, Any] | None:
+    entry = _ARCHIVE_CACHE.get(key)
+    if entry is None:
+        return None
+    cached_at, data = entry
+    if (time.monotonic() - cached_at) >= ARCHIVE_CACHE_TTL_SECONDS:
+        _ARCHIVE_CACHE.pop(key, None)
+        return None
+    _ARCHIVE_CACHE.move_to_end(key)
+    return data
+
+
+def _archive_cache_set(key: tuple[float, float], data: dict[str, Any]) -> None:
+    now = time.monotonic()
+    expired = [
+        k for k, (ts, _) in _ARCHIVE_CACHE.items()
+        if (now - ts) >= ARCHIVE_CACHE_TTL_SECONDS
+    ]
+    for k in expired:
+        _ARCHIVE_CACHE.pop(k, None)
+    while len(_ARCHIVE_CACHE) >= ARCHIVE_CACHE_MAX and key not in _ARCHIVE_CACHE:
+        _ARCHIVE_CACHE.popitem(last=False)
+    _ARCHIVE_CACHE[key] = (now, data)
+    _ARCHIVE_CACHE.move_to_end(key)
 
 
 def calculate_percentile(data: list[float], percentile: float) -> float:
@@ -84,60 +170,69 @@ def determine_us_region(lat: float, lon: float) -> str:
 
 
 async def fetch_noaa_enso_status() -> dict[str, Any]:
-    """Fetches real-time ENSO (El Niño / La Niña) status from NOAA CPC feeds."""
+    """Fetches real-time ENSO (El Niño / La Niña) status from NOAA CPC feeds.
+
+    Never caches failed fetches so transient outages recover on the next call.
+    """
     global _ENSO_CACHE
-    now = datetime.datetime.now(datetime.timezone.utc)
-    if _ENSO_CACHE and (now - _ENSO_CACHE.get("cached_at", now)).total_seconds() < 86400:
+    now = time.monotonic()
+    if _ENSO_CACHE and (now - _ENSO_CACHE.get("cached_at", 0.0)) < ENSO_CACHE_TTL_SECONDS:
         return _ENSO_CACHE["data"]
 
-    headers = {"User-Agent": "SafeStageWX/1.0 (event-weather-safeguard@cpc.noaa.gov)"}
+    headers = {"User-Agent": USER_AGENT}
     phase = "ENSO-Neutral"
     oni_value = 0.0
     advisory_headline = "ENSO-Neutral Conditions Present"
-    summary_text = "Equatorial sea surface temperatures are near average across most of the Pacific Ocean."
+    summary_text = (
+        "Equatorial sea surface temperatures are near average across most of the Pacific Ocean."
+    )
 
-    async with httpx.AsyncClient(timeout=8.0) as client:
-        try:
-            oni_res = await client.get("https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt", headers=headers)
-            if oni_res.status_code == 200:
-                lines = [line.strip() for line in oni_res.text.strip().split("\n") if line.strip()]
-                if lines:
-                    last_line = lines[-1].split()
-                    if len(last_line) >= 4:
-                        try:
-                            oni_value = float(last_line[-1])
-                        except ValueError:
-                            pass
-        except Exception:
-            pass
+    oni_ok = False
+    adv_ok = False
+    client = get_http_client()
 
-        try:
-            adv_res = await client.get(
-                "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
-                headers=headers,
+    try:
+        oni_res = await client.get(
+            "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+            headers=headers,
+            timeout=8.0,
+        )
+        if oni_res.status_code == 200:
+            lines = [line.strip() for line in oni_res.text.strip().split("\n") if line.strip()]
+            if lines:
+                last_line = lines[-1].split()
+                if len(last_line) >= 4:
+                    try:
+                        oni_value = float(last_line[-1])
+                        oni_ok = True
+                    except ValueError:
+                        pass
+    except Exception:
+        logger.warning("Failed to fetch NOAA CPC ONI index", exc_info=True)
+
+    try:
+        adv_res = await client.get(
+            "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
+            headers=headers,
+            timeout=8.0,
+        )
+        if adv_res.status_code == 200:
+            adv_ok = True
+            match = re.search(
+                r"ENSO Alert System Status:\s*</font>[\s\S]*?<span[^>]*>([^<]+)</span>",
+                adv_res.text,
+                re.IGNORECASE,
             )
-            if adv_res.status_code == 200:
-                match = re.search(
-                    r"ENSO Alert System Status:\s*</font>[\s\S]*?<span[^>]*>([^<]+)</span>",
-                    adv_res.text,
-                    re.IGNORECASE,
-                )
-                if match:
-                    advisory_headline = match.group(1).strip()
-        except Exception:
-            pass
+            if match:
+                advisory_headline = match.group(1).strip()
+    except Exception:
+        logger.warning("Failed to fetch NOAA CPC ENSO advisory", exc_info=True)
 
     adv_lower = advisory_headline.lower()
     if "el niño" in adv_lower or "el nino" in adv_lower:
-        if "watch" in adv_lower:
-            phase = "El Niño Watch"
-        else:
-            phase = "El Niño Advisory (Active El Niño)"
+        phase = "El Niño Watch" if "watch" in adv_lower else "El Niño Advisory (Active El Niño)"
     elif "la niña" in adv_lower or "la nina" in adv_lower:
-        if "watch" in adv_lower:
-            phase = "La Niña Watch"
-        else:
-            phase = "La Niña Advisory (Active La Niña)"
+        phase = "La Niña Watch" if "watch" in adv_lower else "La Niña Advisory (Active La Niña)"
     elif oni_value >= 0.5:
         phase = "El Niño Conditions (Warm Phase)"
     elif oni_value <= -0.5:
@@ -145,15 +240,20 @@ async def fetch_noaa_enso_status() -> dict[str, Any]:
     else:
         phase = "ENSO-Neutral"
 
+    succeeded = oni_ok or adv_ok
     enso_info = {
         "phase": phase,
-        "advisory_headline": advisory_headline,
+        "advisory_headline": (
+            advisory_headline if succeeded else "ENSO Status Temporarily Unavailable (Baseline Assumed)"
+        ),
         "oni_value": oni_value,
         "summary": summary_text,
         "source": "NOAA Climate Prediction Center (CPC)",
+        "data_source": "noaa-cpc" if succeeded else "fallback",
     }
 
-    _ENSO_CACHE = {"cached_at": now, "data": enso_info}
+    if succeeded:
+        _ENSO_CACHE = {"cached_at": now, "data": enso_info}
     return enso_info
 
 
@@ -164,7 +264,15 @@ def get_regional_enso_teleconnection(
     is_el_nino = "el niño" in enso_phase.lower() or "el nino" in enso_phase.lower()
     is_la_nina = "la niña" in enso_phase.lower() or "la nina" in enso_phase.lower()
 
-    season = "Winter" if month in [12, 1, 2] else "Spring" if month in [3, 4, 5] else "Summer" if month in [6, 7, 8] else "Fall"
+    season = (
+        "Winter"
+        if month in [12, 1, 2]
+        else "Spring"
+        if month in [3, 4, 5]
+        else "Summer"
+        if month in [6, 7, 8]
+        else "Fall"
+    )
 
     impact: dict[str, Any] = {
         "region": region,
@@ -179,7 +287,9 @@ def get_regional_enso_teleconnection(
     }
 
     if is_la_nina:
-        if region in ["Southeast", "Gulf Coast", "Mid-Atlantic", "Eastern US"] and month in [6, 7, 8, 9, 10, 11]:
+        if region in ["Southeast", "Gulf Coast", "Mid-Atlantic", "Eastern US"] and month in [
+            6, 7, 8, 9, 10, 11
+        ]:
             impact["tropical_impact"] = (
                 "⚠️ Heightened Atlantic Tropical Cyclone & Hurricane Activity: "
                 "La Niña suppresses vertical wind shear across the Atlantic basin and Caribbean, "
@@ -193,29 +303,57 @@ def get_regional_enso_teleconnection(
         if region in ["Southeast", "Gulf Coast"]:
             if season in ["Winter", "Spring"]:
                 impact["temperature_anomaly"] = "Leans +1.5°F to +3°F warmer than normal."
-                impact["precipitation_anomaly"] = "Leans drier than normal; elevated drought and flash fire risk."
-                impact["crowd_safety_risk"] = "Increased heat stress frequency during warm winter/spring spells."
+                impact["precipitation_anomaly"] = (
+                    "Leans drier than normal; elevated drought and flash fire risk."
+                )
+                impact["crowd_safety_risk"] = (
+                    "Increased heat stress frequency during warm winter/spring spells."
+                )
             else:
-                impact["temperature_anomaly"] = "Leans hotter than normal with elevated heat index values."
-                impact["precipitation_anomaly"] = "Variable convective rain; elevated tropical moisture risk."
+                impact["temperature_anomaly"] = (
+                    "Leans hotter than normal with elevated heat index values."
+                )
+                impact["precipitation_anomaly"] = (
+                    "Variable convective rain; elevated tropical moisture risk."
+                )
         elif region in ["Midwest / Ohio Valley", "Northeast"]:
             if season in ["Winter", "Spring"]:
-                impact["temperature_anomaly"] = "Variable; frequent cold air outbreaks and polar jet incursions."
-                impact["precipitation_anomaly"] = "Wetter and stormier than normal; elevated snow and ice storm frequency."
-                impact["crowd_safety_risk"] = "Severe ice accumulation on stage trusses and frozen ground hazards."
-                impact["operational_action"] = "Inspect structural snow load ratings (ANSI E1.21) and provide enclosed heated pedestrian shelters."
+                impact["temperature_anomaly"] = (
+                    "Variable; frequent cold air outbreaks and polar jet incursions."
+                )
+                impact["precipitation_anomaly"] = (
+                    "Wetter and stormier than normal; elevated snow and ice storm frequency."
+                )
+                impact["crowd_safety_risk"] = (
+                    "Severe ice accumulation on stage trusses and frozen ground hazards."
+                )
+                impact["operational_action"] = (
+                    "Inspect structural snow load ratings (ANSI E1.21) and provide enclosed heated pedestrian shelters."
+                )
         elif region in ["Pacific Northwest"]:
             if season in ["Winter", "Spring"]:
                 impact["temperature_anomaly"] = "Leans cooler than normal."
-                impact["precipitation_anomaly"] = "Significantly wetter than normal with heavy mountain snowpack."
-                impact["crowd_safety_risk"] = "Heavy ground saturation and high wind event risks."
-                impact["operational_action"] = "Require full interlocking turf flooring and mud sills under temporary structural footings."
+                impact["precipitation_anomaly"] = (
+                    "Significantly wetter than normal with heavy mountain snowpack."
+                )
+                impact["crowd_safety_risk"] = (
+                    "Heavy ground saturation and high wind event risks."
+                )
+                impact["operational_action"] = (
+                    "Require full interlocking turf flooring and mud sills under temporary structural footings."
+                )
         elif region in ["California", "Southwest"]:
-            impact["precipitation_anomaly"] = "Below-normal precipitation; persistent dry spells and elevated wildfire smoke risk."
-            impact["operational_action"] = "Prepare air quality (AQI) monitoring and dust suppression protocols."
+            impact["precipitation_anomaly"] = (
+                "Below-normal precipitation; persistent dry spells and elevated wildfire smoke risk."
+            )
+            impact["operational_action"] = (
+                "Prepare air quality (AQI) monitoring and dust suppression protocols."
+            )
 
     elif is_el_nino:
-        if region in ["Southeast", "Gulf Coast", "Mid-Atlantic", "Eastern US"] and month in [6, 7, 8, 9, 10, 11]:
+        if region in ["Southeast", "Gulf Coast", "Mid-Atlantic", "Eastern US"] and month in [
+            6, 7, 8, 9, 10, 11
+        ]:
             impact["tropical_impact"] = (
                 "🛡️ Reduced Atlantic Tropical Cyclone Activity: "
                 "El Niño generates strong vertical wind shear across the Caribbean and tropical Atlantic, "
@@ -224,169 +362,142 @@ def get_regional_enso_teleconnection(
 
         if region in ["Southeast", "Gulf Coast"]:
             if season in ["Winter", "Spring"]:
-                impact["temperature_anomaly"] = "Leans -1.0°F to -2.5°F cooler than normal due to persistent cloud cover."
-                impact["precipitation_anomaly"] = "Significantly wetter than normal (+25% to +50% precipitation anomaly)."
-                impact["crowd_safety_risk"] = "Heightened subtropical jet activity brings repeated severe convective storms, squall lines, and flash flooding."
-                impact["operational_action"] = "Heavy-duty ground protection mats required throughout venue. Stage legs require load distribution mud pads."
+                impact["temperature_anomaly"] = (
+                    "Leans -1.0°F to -2.5°F cooler than normal due to persistent cloud cover."
+                )
+                impact["precipitation_anomaly"] = (
+                    "Significantly wetter than normal (+25% to +50% precipitation anomaly)."
+                )
+                impact["crowd_safety_risk"] = (
+                    "Heightened subtropical jet activity brings repeated severe convective storms, squall lines, and flash flooding."
+                )
+                impact["operational_action"] = (
+                    "Heavy-duty ground protection mats required throughout venue. Stage legs require load distribution mud pads."
+                )
         elif region in ["California", "Southwest"]:
             if season in ["Winter", "Spring"]:
-                impact["precipitation_anomaly"] = "Elevated frequency of Pacific atmospheric rivers and heavy downpours."
-                impact["crowd_safety_risk"] = "High runoff, mudslides, and sudden torrential rainfall."
-                impact["operational_action"] = "Verify site grading, sump pumps, and perimeter stormwater diversions."
+                impact["precipitation_anomaly"] = (
+                    "Elevated frequency of Pacific atmospheric rivers and heavy downpours."
+                )
+                impact["crowd_safety_risk"] = (
+                    "High runoff, mudslides, and sudden torrential rainfall."
+                )
+                impact["operational_action"] = (
+                    "Verify site grading, sump pumps, and perimeter stormwater diversions."
+                )
         elif region in ["Midwest / Ohio Valley", "Northern Plains"]:
             if season in ["Winter", "Spring"]:
-                impact["temperature_anomaly"] = "Milder and warmer winter conditions on average; below-normal snowfall."
+                impact["temperature_anomaly"] = (
+                    "Milder and warmer winter conditions on average; below-normal snowfall."
+                )
                 impact["precipitation_anomaly"] = "Drier than normal."
 
     else:
-        impact["summary"] = "ENSO-Neutral conditions indicate climatological baseline conditions dominate without strong tropical Pacific forcing."
+        impact["summary"] = (
+            "ENSO-Neutral conditions indicate climatological baseline conditions dominate "
+            "without strong tropical Pacific forcing."
+        )
 
     return impact
 
 
-async def fetch_open_meteo_historical_window(
-    lat: float, lon: float, target_date_str: str, years_back: int = 15, window_days: int = 14
-) -> list[dict[str, Any]]:
-    """Fetches daily historical weather for a +/- window_days window around target date across years_back years."""
-    try:
-        t_date = datetime.date.fromisoformat(target_date_str)
-    except Exception:
-        t_date = datetime.date.today()
+async def fetch_open_meteo_archive_series(
+    lat: float, lon: float, years_back: int = 15
+) -> dict[str, Any] | None:
+    """Fetches a single 15-year Open-Meteo daily archive series, cached by (round(lat,2), round(lon,2)).
 
-    current_year = datetime.date.today().year
+    Never caches failed or empty responses.
+    """
+    cache_key = (round(lat, 2), round(lon, 2))
+    cached = _archive_cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    current_year = datetime.datetime.now(datetime.UTC).date().year
     start_year = max(1950, current_year - years_back)
     end_year = current_year - 1
-
-    query_start = f"{start_year}-01-01"
-    query_end = f"{end_year}-12-31"
 
     url = (
         f"https://archive-api.open-meteo.com/v1/archive?"
         f"latitude={lat:.4f}&longitude={lon:.4f}"
-        f"&start_date={query_start}&end_date={query_end}"
+        f"&start_date={start_year}-01-01&end_date={end_year}-12-31"
         f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max"
         f"&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"
         f"&timezone=auto"
     )
 
-    records: list[dict[str, Any]] = []
-    headers = {"User-Agent": "SafeStageWX/1.0 (event-climatology@safestagewx.org)"}
-
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            res = await client.get(url, headers=headers)
-            if res.status_code != 200:
-                return []
+        client = get_http_client()
+        res = await client.get(url, headers={"User-Agent": USER_AGENT}, timeout=15.0)
+        if res.status_code != 200:
+            logger.warning("Open-Meteo archive returned HTTP %s", res.status_code)
+            return None
 
-            data = res.json()
-            daily = data.get("daily", {})
-            times = daily.get("time", [])
-            t_maxs = daily.get("temperature_2m_max", [])
-            t_mins = daily.get("temperature_2m_min", [])
-            precips = daily.get("precipitation_sum", [])
-            gusts = daily.get("wind_gusts_10m_max", [])
+        daily = res.json().get("daily", {})
+        times = daily.get("time", [])
+        t_maxs = daily.get("temperature_2m_max", [])
+        t_mins = daily.get("temperature_2m_min", [])
+        if not times or not t_maxs or not t_mins:
+            return None
 
-            t_doy = t_date.timetuple().tm_yday
-
-            for i, dt_str in enumerate(times):
-                try:
-                    dt = datetime.date.fromisoformat(dt_str)
-                except Exception:
-                    continue
-
-                doy = dt.timetuple().tm_yday
-                diff = abs(doy - t_doy)
-                if diff > 182:
-                    diff = 365 - diff
-
-                if diff <= window_days:
-                    t_max = t_maxs[i] if i < len(t_maxs) and t_maxs[i] is not None else None
-                    t_min = t_mins[i] if i < len(t_mins) and t_mins[i] is not None else None
-                    pr = precips[i] if i < len(precips) and precips[i] is not None else 0.0
-                    wg = gusts[i] if i < len(gusts) and gusts[i] is not None else None
-
-                    if t_max is not None and t_min is not None:
-                        records.append({
-                            "date": dt_str,
-                            "year": dt.year,
-                            "month": dt.month,
-                            "day": dt.day,
-                            "t_max": float(t_max),
-                            "t_min": float(t_min),
-                            "precip": float(pr),
-                            "gust": float(wg) if wg is not None else 15.0,
-                        })
+        series = {
+            "time": times,
+            "temperature_2m_max": t_maxs,
+            "temperature_2m_min": t_mins,
+            "precipitation_sum": daily.get("precipitation_sum", []),
+            "wind_gusts_10m_max": daily.get("wind_gusts_10m_max", []),
+        }
+        _archive_cache_set(cache_key, series)
+        return series
     except Exception:
-        pass
+        logger.warning("Failed to fetch Open-Meteo archive series", exc_info=True)
+        return None
 
-    return records
 
-
-async def fetch_annual_normals_curve(lat: float, lon: float) -> list[dict[str, Any]]:
-    """Fetches a 12-month annual climatological curve to build the year-round temperature ribbon."""
-    current_year = datetime.date.today().year
-    sample_year = current_year - 1
-    url = (
-        f"https://archive-api.open-meteo.com/v1/archive?"
-        f"latitude={lat:.4f}&longitude={lon:.4f}"
-        f"&start_date={sample_year - 4}-01-01&end_date={sample_year}-12-31"
-        f"&daily=temperature_2m_max,temperature_2m_min"
-        f"&temperature_unit=fahrenheit&timezone=auto"
-    )
-
+def derive_annual_curve(daily_series: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Derives the 12-month annual temperature ribbon from the 15-year archive series."""
     monthly_curve: list[dict[str, Any]] = []
-    headers = {"User-Agent": "SafeStageWX/1.0 (annual-climatology@safestagewx.org)"}
 
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            res = await client.get(url, headers=headers)
-            if res.status_code == 200:
-                data = res.json()
-                times = data.get("daily", {}).get("time", [])
-                t_maxs = data.get("daily", {}).get("temperature_2m_max", [])
-                t_mins = data.get("daily", {}).get("temperature_2m_min", [])
+    if daily_series:
+        times = daily_series.get("time", [])
+        t_maxs = daily_series.get("temperature_2m_max", [])
+        t_mins = daily_series.get("temperature_2m_min", [])
 
-                month_buckets: dict[int, dict[str, list[float]]] = {m: {"max": [], "min": []} for m in range(1, 13)}
-                for i, dt_str in enumerate(times):
-                    try:
-                        m = int(dt_str[5:7])
-                        if t_maxs[i] is not None and t_mins[i] is not None:
-                            month_buckets[m]["max"].append(float(t_maxs[i]))
-                            month_buckets[m]["min"].append(float(t_mins[i]))
-                    except Exception:
-                        continue
+        month_buckets: dict[int, dict[str, list[float]]] = {
+            m: {"max": [], "min": []} for m in range(1, 13)
+        }
+        for i, dt_str in enumerate(times):
+            try:
+                m = int(dt_str[5:7])
+                if i < len(t_maxs) and i < len(t_mins) and t_maxs[i] is not None and t_mins[i] is not None:
+                    month_buckets[m]["max"].append(float(t_maxs[i]))
+                    month_buckets[m]["min"].append(float(t_mins[i]))
+            except Exception:
+                continue
 
-                month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-                for m in range(1, 13):
-                    b_max = month_buckets[m]["max"]
-                    b_min = month_buckets[m]["min"]
-                    if b_max and b_min:
-                        avg_max = round(sum(b_max) / len(b_max), 1)
-                        avg_min = round(sum(b_min) / len(b_min), 1)
-                        p90_max = calculate_percentile(b_max, 90)
-                        p10_min = calculate_percentile(b_min, 10)
-                        monthly_curve.append({
-                            "month": m,
-                            "name": month_names[m - 1],
-                            "avg_high": avg_max,
-                            "avg_low": avg_min,
-                            "p90_high": p90_max,
-                            "p10_low": p10_min,
-                        })
-    except Exception:
-        pass
+        for m in range(1, 13):
+            b_max = month_buckets[m]["max"]
+            b_min = month_buckets[m]["min"]
+            if b_max and b_min:
+                monthly_curve.append({
+                    "month": m,
+                    "name": _MONTH_ABBR[m - 1],
+                    "avg_high": round(sum(b_max) / len(b_max), 1),
+                    "avg_low": round(sum(b_min) / len(b_min), 1),
+                    "p90_high": calculate_percentile(b_max, 90),
+                    "p10_low": calculate_percentile(b_min, 10),
+                })
 
     if not monthly_curve:
         base_high = 70.0
         amp = 20.0
-        month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         for m in range(1, 13):
             angle = (m - 1 - 6) * (2 * math.pi / 12)
             high = round(base_high + amp * math.cos(angle - math.pi), 1)
             low = round(high - 18.0, 1)
             monthly_curve.append({
                 "month": m,
-                "name": month_names[m - 1],
+                "name": _MONTH_ABBR[m - 1],
                 "avg_high": high,
                 "avg_low": low,
                 "p90_high": round(high + 5.0, 1),
@@ -394,6 +505,61 @@ async def fetch_annual_normals_curve(lat: float, lon: float) -> list[dict[str, A
             })
 
     return monthly_curve
+
+
+def extract_window_records(
+    daily_series: dict[str, Any] | None,
+    target_date_str: str,
+    window_days: int = 14,
+) -> list[dict[str, Any]]:
+    """Extracts +/- window_days daily observations around target_date from the cached 15-year series."""
+    if not daily_series:
+        return []
+
+    try:
+        t_date = datetime.date.fromisoformat(target_date_str)
+    except Exception:
+        t_date = datetime.datetime.now(datetime.UTC).date()
+
+    times = daily_series.get("time", [])
+    t_maxs = daily_series.get("temperature_2m_max", [])
+    t_mins = daily_series.get("temperature_2m_min", [])
+    precips = daily_series.get("precipitation_sum", [])
+    gusts = daily_series.get("wind_gusts_10m_max", [])
+
+    t_doy = t_date.timetuple().tm_yday
+    records: list[dict[str, Any]] = []
+
+    for i, dt_str in enumerate(times):
+        try:
+            dt = datetime.date.fromisoformat(dt_str)
+        except Exception:
+            continue
+
+        doy = dt.timetuple().tm_yday
+        diff = abs(doy - t_doy)
+        if diff > 182:
+            diff = 365 - diff
+
+        if diff <= window_days:
+            t_max = t_maxs[i] if i < len(t_maxs) and t_maxs[i] is not None else None
+            t_min = t_mins[i] if i < len(t_mins) and t_mins[i] is not None else None
+            pr = precips[i] if i < len(precips) and precips[i] is not None else 0.0
+            wg = gusts[i] if i < len(gusts) and gusts[i] is not None else None
+
+            if t_max is not None and t_min is not None:
+                records.append({
+                    "date": dt_str,
+                    "year": dt.year,
+                    "month": dt.month,
+                    "day": dt.day,
+                    "t_max": float(t_max),
+                    "t_min": float(t_min),
+                    "precip": float(pr),
+                    "gust": float(wg) if wg is not None else 15.0,
+                })
+
+    return records
 
 
 def generate_histogram_bins(data: list[float], num_bins: int = 8) -> dict[str, Any]:
@@ -409,10 +575,7 @@ def generate_histogram_bins(data: list[float], num_bins: int = 8) -> dict[str, A
     bin_width = (d_max - d_min) / num_bins
     edges = [round(d_min + i * bin_width, 1) for i in range(num_bins + 1)]
     counts = [0] * num_bins
-    labels = []
-
-    for i in range(num_bins):
-        labels.append(f"{edges[i]}–{edges[i+1]}")
+    labels = [f"{edges[i]}-{edges[i + 1]}" for i in range(num_bins)]
 
     for val in data:
         idx = min(int((val - d_min) / bin_width), num_bins - 1)
@@ -423,7 +586,10 @@ def generate_histogram_bins(data: list[float], num_bins: int = 8) -> dict[str, A
 
 
 def evaluate_climatological_hazards(
-    metrics: dict[str, Any], enso_impact: dict[str, Any], structure_type: str = "Open Air", attendee_count: int = 100
+    metrics: dict[str, Any],
+    enso_impact: dict[str, Any],
+    structure_type: str = "Open Air",
+    attendee_count: int = 100,
 ) -> list[dict[str, Any]]:
     """Evaluates specific operational hazards (Heat Stroke, Flooring/Mud, Wind on Structures, Freeze)."""
     hazards: list[dict[str, Any]] = []
@@ -499,11 +665,11 @@ def evaluate_climatological_hazards(
             "stat_callout": f"90th Pct Gust: {p90_gust} mph ({pct_over_25}% of days exceed 25 mph)",
             "description": (
                 f"Peak wind gusts reach {p90_gust} mph at the 90th percentile. "
-                "Temporary pop-up canopies (rated 20–25 mph) and stage video walls/scrims act as sails, "
+                "Temporary pop-up canopies (rated 20-25 mph) and stage video walls/scrims act as sails, "
                 "inducing structural tipping moments and truss deformation."
             ),
             "safeguards": [
-                "Comply with ANSI E1.21 structural standards: minimum 40–50 lbs ballast per leg on pop-up canopies (no water jugs without certified ties).",
+                "Comply with ANSI E1.21 structural standards: minimum 40-50 lbs ballast per leg on pop-up canopies (no water jugs without certified ties).",
                 "Stage structures must implement a certified high-wind action plan: lower video walls and line arrays at 30 mph; drop side banners at 35 mph.",
                 "Mount continuous live digital anemometers at the highest structural elevation of the stage roof.",
             ],
@@ -557,19 +723,27 @@ async def get_climatology_full_report(
     try:
         t_date = datetime.date.fromisoformat(target_date_str)
     except Exception:
-        t_date = datetime.date.today()
+        t_date = datetime.datetime.now(datetime.UTC).date()
 
-    month_names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-    month_name = month_names[t_date.month - 1]
+    month_name = _MONTH_NAMES[t_date.month - 1]
 
-    enso_status = await fetch_noaa_enso_status()
+    enso_status, daily_series = await asyncio.gather(
+        fetch_noaa_enso_status(),
+        fetch_open_meteo_archive_series(lat, lon, years_back=15),
+    )
+
     region = determine_us_region(lat, lon)
     enso_impact = get_regional_enso_teleconnection(region, t_date.month, enso_status["phase"])
+    enso_impact["advisory_headline"] = enso_status.get("advisory_headline", "")
+    enso_impact["data_source"] = enso_status.get("data_source", "noaa-cpc")
 
-    annual_curve = await fetch_annual_normals_curve(lat, lon)
-    records = await fetch_open_meteo_historical_window(lat, lon, target_date_str, years_back=15, window_days=14)
+    annual_curve = derive_annual_curve(daily_series)
+    records = extract_window_records(daily_series, target_date_str, window_days=14)
 
-    if not records:
+    if records:
+        data_source = "open-meteo"
+    else:
+        data_source = "fallback"
         records = []
         for yr in range(2010, 2025):
             for d in range(-14, 15):
@@ -604,7 +778,7 @@ async def get_climatology_full_report(
     days_over_35 = sum(1 for g in gusts if g >= 35.0)
     pct_over_35 = round((days_over_35 / len(gusts)) * 100.0, 1) if gusts else 0.0
 
-    days_freezing = sum(1 for l in lows if l <= 32.0)
+    days_freezing = sum(1 for low in lows if low <= 32.0)
     pct_freezing = round((days_freezing / len(lows)) * 100.0, 1) if lows else 0.0
 
     metrics = {
@@ -651,17 +825,25 @@ async def get_climatology_full_report(
     event_high = metrics["temp_high"]["median"]
 
     if annual_max_high > annual_min_high:
-        heat_rank_pct = round(((event_high - annual_min_high) / (annual_max_high - annual_min_high)) * 100.0)
+        heat_rank_pct = round(
+            ((event_high - annual_min_high) / (annual_max_high - annual_min_high)) * 100.0
+        )
         heat_rank_pct = max(0, min(100, heat_rank_pct))
     else:
         heat_rank_pct = 50
 
     if heat_rank_pct >= 85:
-        annual_position_desc = f"Hottest {max(1, 100 - heat_rank_pct)}% peak summer heat envelope of the entire year"
+        annual_position_desc = (
+            f"Hottest {max(1, 100 - heat_rank_pct)}% peak summer heat envelope of the entire year"
+        )
     elif heat_rank_pct <= 15:
-        annual_position_desc = f"Coldest {max(1, heat_rank_pct)}% winter chill envelope of the entire year"
+        annual_position_desc = (
+            f"Coldest {max(1, heat_rank_pct)}% winter chill envelope of the entire year"
+        )
     else:
-        annual_position_desc = f"Moderate transitional envelope ({heat_rank_pct}th percentile of annual warmth)"
+        annual_position_desc = (
+            f"Moderate transitional envelope ({heat_rank_pct}th percentile of annual warmth)"
+        )
 
     hist_highs = generate_histogram_bins(highs, num_bins=8)
     hist_lows = generate_histogram_bins(lows, num_bins=8)
@@ -670,6 +852,7 @@ async def get_climatology_full_report(
     hazards = evaluate_climatological_hazards(metrics, enso_impact, structure_type, attendee_count)
 
     return {
+        "data_source": data_source,
         "location": location_name or f"Coordinates ({lat:.4f}, {lon:.4f})",
         "latitude": lat,
         "longitude": lon,
@@ -698,16 +881,23 @@ def format_climatology_for_agent(report: dict[str, Any]) -> str:
     enso = report["enso"]
     loc = report["location"]
     dt = report["target_date"]
+    is_fallback = report.get("data_source") == "fallback"
+    sample_days = m["sample_size_days"]
+    source_desc = (
+        "Synthetic Baseline Fallback (Open-Meteo archive temporarily unavailable)"
+        if is_fallback
+        else f"15-Year Open-Meteo Archive across {sample_days} Sample Days"
+    )
 
     lines = [
         f"📊 **Long-Term Climatology & Seasonal Safeguard Report for {loc} on {dt}**",
-        f"*(Empirical Baseline: 15-Year Historical Observations across {m['sample_size_days']} Sample Days)*\n",
+        f"*(Data Source: {source_desc})*\n",
         f"**Annual Climate Envelope Position**: {report['annual_position_desc']}",
         f"**Region**: {report['region']} | **Target Season**: {enso['season']}\n",
         "### 🌡️ Temperature Distribution & Percentile Ranges",
-        f"• **Daytime Highs**: Median **{m['temp_high']['median']}°F** | Expected Range (10th–90th Pct): **{m['temp_high']['p10']}°F to {m['temp_high']['p90']}°F**",
+        f"• **Daytime Highs**: Median **{m['temp_high']['median']}°F** | Expected Range (10th-90th Pct): **{m['temp_high']['p10']}°F to {m['temp_high']['p90']}°F**",
         f"  *Extreme Heat Threat*: {m['temp_high']['pct_over_90']}% of historical days exceeded 90°F ({m['temp_high']['pct_over_95']}% exceeded 95°F). Record High: {m['temp_high']['record_max']}°F.",
-        f"• **Overnight Lows**: Median **{m['temp_low']['median']}°F** | Expected Range (10th–90th Pct): **{m['temp_low']['p10']}°F to {m['temp_low']['p90']}°F**",
+        f"• **Overnight Lows**: Median **{m['temp_low']['median']}°F** | Expected Range (10th-90th Pct): **{m['temp_low']['p10']}°F to {m['temp_low']['p90']}°F**",
         f"  *Freezing Threat*: {m['temp_low']['pct_freezing']}% of nights dropped below 32°F. Record Low: {m['temp_low']['record_min']}°F.\n",
         "### 🌧️ Rain, Precipitation & Downpour Frequencies",
         f"• **Rain Day Odds**: **{m['precip']['rain_day_prob_pct']}%** chance of measurable precipitation (≥0.01 in).",

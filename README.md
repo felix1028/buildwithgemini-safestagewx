@@ -1,6 +1,18 @@
+---
+title: SafeStageWX
+emoji: ⛈️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🛡️ SafeStageWX: Event Weather & Climate Safeguard
 
-> **An enterprise-grade, mobile-responsive event safety platform and AI assistant that protects outdoor events (concerts, festivals, athletic events) by combining live NWS warning polygons, SPC mesoscale discussions, interactive weather radar, automated evacuation decision math, and conversational AI safety grounding.**
+> **A zero-cost, mobile-responsive event safety platform and AI assistant that protects U.S. outdoor events (concerts, festivals, athletic events) by combining live NOAA/NWS warning polygons, SPC mesoscale discussions, 15-year Open-Meteo climatology, interactive weather radar, automated evacuation decision math, and a Google ADK + Gemini AI Safety Assistant.**
+>
+> 🇺🇸 **United States & National Weather Service (NWS) Scope**: SafeStageWX is built for outdoor venues across the 50 U.S. states and U.S. territories supported by NOAA National Weather Service Weather Forecast Offices (WFOs).
 
 ---
 
@@ -8,7 +20,7 @@
 
 ![SafeStageWX Demo](demo.gif)
 
-*Live SafeStageWX Demo: Real-time Threat Monitoring, NWS Point Forecasts, Egress Decision Parameter Imports, and Omni Video Generation.*
+*SafeStageWX Demo: Real-time NWS Threat Monitoring, Point Forecasts, Egress Decision Math, and Conversational AI Safety Guidance.*
 
 </div>
 
@@ -16,78 +28,82 @@
 
 ## 📋 Overview & Problem Statement
 
-Outdoor venue operators, event directors, and emergency managers face severe weather hazards—including convective lightning, damaging wind gusts, extreme heat, and severe thunderstorms. **SafeStageWX** eliminates guesswork by fusing real-time National Weather Service (NWS) & Storm Prediction Center (SPC) data with deterministic evacuation math and a conversational Gemini 2.5 AI Safety Assistant.
+Outdoor venue operators, event directors, and emergency managers face severe weather hazards—including convective lightning, damaging wind gusts, extreme heat, and severe thunderstorms. **SafeStageWX** eliminates guesswork by fusing real-time National Weather Service (NWS) & Storm Prediction Center (SPC) data and 15-year empirical climatology with deterministic evacuation math and a conversational **Gemini (`gemini-3.5-flash-lite`)** AI Safety Assistant—running completely free on **Hugging Face Spaces** with **Google AI Studio**.
 
 ### Key Capabilities:
-- 🌩️ **Live Threat Monitor & Warning Polygons**: Real-time NWS alerts, interactive RainViewer 480px weather radar overlay, and dynamic Call-to-Action safety banners tailored to active warning types (e.g. hydration for heat, sturdy shelter for lightning/wind).
-- 📖 **NWS Area Forecast Discussion (AFD)**: Real-time WFO office lookup (`properties.cwa`) and live extraction of local meteorologist forecast discussions (`https://forecast.weather.gov/product.php?site={CWA}&product=AFD`).
-- ⏱️ **Real-time SVG Decision Countdown Ring**: Animated SVG circular progress ring counting down second-by-second toward the Decision Deadline (`Act Time`).
-- 📄 **1-Tap EAP PDF Exporter**: Instant generation of branded Emergency Action Plan (EAP) PDF reports via `html2pdf.js` for local first responders and incident command staff.
-- 🤖 **Gemini 2.5 Safety Assistant**: Deployed on Vertex AI Agent Engine with A2UI rich card rendering for date-specific NWS point forecasts, SPC mesoscale discussions, and custom Emergency Action Plans (EAP).
-- ⏱️ **Evacuation & Sheltering Decision Tool**: Official 3-step decision math ($TET = \text{Alert Time} + \text{Walk Time} + 25\% \text{Safety Cushion}$) vs. storm vector speeds to calculate trigger distances and act deadlines.
-- 📥 **1-Tap Egress Parameter Import**: Direct import of calculated evacuation parameters into the AI Assistant context thread for downstream decision support.
-- 📢 **PA Script Broadcast Generator**: Pre-approved stadium announcements for instant lightning, high-wind stage shutdown, or general weather advisories.
-- 🎬 **Omni Video Advisory Generation**: Generates short safety advisory videos using `gemini-omni-flash-preview` and uploads them to public Cloud Storage.
+- 🇺🇸 **U.S. & NWS Jurisdiction Validation**: Venue setup validates addresses within the 50 U.S. states and U.S. territories served by NOAA/NWS Weather Forecast Offices.
+- 🌩️ **Live Threat Monitor & Warning Polygons (≤ 7 Days / Event Day)**: Real-time NWS alerts, interactive RainViewer weather radar overlay, and dynamic Call-to-Action safety banners tailored to active warning types (e.g., hydration for heat, sturdy shelter for lightning/wind).
+- 🗓️ **15-Year Climatological Risk Engine (> 7 Days Out)**: Open-Meteo historical archive analysis with P10/P50/P90 temperature envelopes, annual temperature ribbon positioning, rain/wind exceedance odds (including ANSI E1.21 25 mph / 35 mph gusts), and NOAA CPC ENSO (El Niño / La Niña) teleconnections.
+- 📖 **NWS Area Forecast Discussion (AFD) & Hazardous Weather Outlook (HWO)**: Live WFO lookup (`properties.cwa`) with plain-English summaries of local meteorologist discussions and multi-day hazard outlooks.
+- ⏱️ **Evacuation & Sheltering Decision Tool & Countdown Ring**: Official 3-step decision math ($\text{TET} = (\text{Alert Time} + \text{Walk Time}) \times 1.25$) vs. storm vector speeds to calculate trigger distances, act deadlines, and a real-time SVG countdown ring.
+- 📥 **1-Tap Egress Parameter Import & PA Script Broadcast Generator**: Direct import of calculated evacuation parameters into the AI Assistant thread plus ready-to-read stadium PA scripts.
+- 📄 **1-Tap EAP PDF Exporter**: Instant client-side generation of branded Emergency Action Plan (EAP) PDF reports via `html2pdf.js`.
+- 🤖 **Google ADK + Gemini AI Safety Assistant**: Powered by Google AI Studio (`GOOGLE_GENAI_USE_VERTEXAI=FALSE`, default `gemini-3.5-flash-lite`) with live NWS, SPC, and Open-Meteo tool calling.
 
 ---
 
-## ☁️ Google Cloud Tools & Architecture
+## 🧱 Zero-Cost Architecture ($0/month)
 
-SafeStageWX leverages the full Google Cloud & Vertex AI Agent Development Kit (ADK) stack:
+SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `7860`) with **no Google Cloud billing or Vertex AI required**:
 
-| Google Cloud Tool | Integration & Usage |
+| Component | Technology & Purpose |
 |---|---|
-| 🧠 **Vertex AI Memory Bank** | Remembers cross-session venue preferences, default addresses, and structural wind threshold rules across conversations. |
-| 🗄️ **Google Cloud Firestore** | Persists event profiles (`manage_event_details_firestore`), attendee counts, venue coordinates, and calculated safety plans. |
-| 🖼️ **Google Cloud Storage (GCS)** | Direct in-memory byte upload for generated video advisories (`your-gcp-project-id-static-assets-bucket`) returning public HTTPS URLs. |
-| 📖 **Vertex AI RAG Engine** | Grounds safety advice on venue structural wind load standards, NWS evacuation guidelines, and stadium crowd management protocols. |
-| 🎨 **Media Generation (Gemini Omni & Imagen 3)** | Utilizes `gemini-omni-flash-preview` in the global region for video advisory synthesis (`generate_event_safety_video`) and Imagen 3 for visual safety cards. |
-| 🪟 **A2UI (Agent-to-User Interface)** | Renders rich, interactive UI display cards (weather summaries, structural risk profiles, EAP summaries) directly inside the chat stream. |
-| 🌐 **Google Cloud Run** | Hosts the containerized FastAPI proxy and mobile-first glassmorphism web interface (`event-weather-safeguard-frontend`). |
+| 🚀 **Backend & UI Server** | Single **FastAPI + Uvicorn** container (`event-weather-safeguard/app/fast_api_app.py`) serving both the REST API and the glassmorphism web UI (`frontend/static/index.html`). |
+| 🤖 **AI Agent Runtime** | **Google Agent Development Kit (ADK)** connected directly to the **Google AI Studio** free tier (`GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`). |
+| 🌦️ **Live Weather & Hazards** | Free public **NOAA / NWS API** (`api.weather.gov` alerts, point forecasts, AFD, HWO) and **NOAA SPC** Mesoscale Discussions (`spc.noaa.gov`). |
+| 📊 **Climatology & ENSO** | Free **Open-Meteo Historical Archive API** (15-year empirical climate baselines), **Open-Meteo Geocoding**, and **NOAA CPC ENSO** status feeds. |
+| 🗺️ **Radar & Maps** | Embedded **RainViewer** live radar overlay and **OpenStreetMap** venue reference map. |
+| 🗄️ **Storage** | Local ephemeral **SQLite** (`/home/user/data/safestagewx_events.db`) for saved event safeguards plus browser `localStorage` for client preferences. |
+| 🐳 **Free Hosting** | **Hugging Face Spaces (Docker, CPU Basic Free)** — see [DEPLOY_FREE_HF.md](DEPLOY_FREE_HF.md). |
 
 ---
 
-## 🏛️ Application Architecture & Navigation
+## 🏛️ Application Tabs & Agent Tools
 
-### 1️⃣ **Tab 1: Threat Monitor**
-- **Dynamic Call to Action Banner**: Automatically recommends safety actions based on active NWS warning polygons (e.g. hydration/cooling stations for heat; immediate sturdy indoor evacuation for severe convective storms).
-- **Interactive Radar Map**: 480px RainViewer radar centered on venue coordinates with a gold location star badge overlay.
-- **Action Cards**: Live polygon status indicators and calculated Lead Time to Shelter.
+### 1️⃣ **Tab 1: Climatological Summary & Threat Monitor**
+- Automatically adapts to the event's date horizon: **Climatological Summary** (> 7 days out) or **Live Threat Monitor** (≤ 7 days / Event Day).
+- Displays NWS warning polygons, AFD/HWO plain-English briefs, RainViewer radar, or 15-year temperature ribbons, percentile curves, ENSO phase, and structural wind safeguards.
 
 ### 2️⃣ **Tab 2: AI Assistant**
-- **Conversational Safety Loop**: Powered by Gemini 2.5 on Vertex AI Reasoning Engine (`reasoningEngines/0000000000000000000`).
-- **A2UI Rich Renderer**: Native rendering of flat A2UI cards for weather summaries, risk profiles, and safety plans.
-- **Custom Tools**:
+- Conversational safety loop powered by **Google ADK** and **Google AI Studio** (`gemini-3.5-flash-lite`).
+- **Registered Tools (`app/agent.py`)**:
+  - `calculate_coordinates_and_address`: U.S. geocoding and coordinate lookup.
   - `get_nws_point_forecast`: Date-specific 7-day NWS point forecasts.
-  - `get_nws_active_alerts`: Live severe weather watches, warnings, and advisories.
-  - `spc_mesoscale_discussions`: NOAA SPC technical severe weather boundary analysis.
-  - `calculate_coordinates_and_address`: Geocoding via Nominatim.
-  - `manage_event_details_firestore`: Event profile persistence in Cloud Firestore.
-  - `generate_event_safety_video`: Omni video generation with GCS upload and artifact saving.
+  - `get_nws_active_alerts`: Live NWS watches, warnings, and advisories.
+  - `get_nws_forecast_discussion`: Local WFO Area Forecast Discussion (AFD) with plain-English summary.
+  - `get_nws_hazardous_weather_outlook`: Local WFO Hazardous Weather Outlook (HWO) with plain-English summary.
+  - `get_spc_mesoscale_discussions`: NOAA SPC severe convective Mesoscale Discussions with polygon checks.
+  - `get_climatological_risk_profile`: 15-year Open-Meteo climate baselines and NOAA CPC ENSO teleconnections.
+  - `save_event_safeguard` / `get_event_safeguards`: Local SQLite event safeguard record storage.
 
 ### 3️⃣ **Tab 3: Safety Tools & Config**
-- **Venue Reference Map**: Interactive map with venue location star pin and primary sturdy shelter rules.
-- **Warning Radius Selector**: Buffer monitoring zone toggle (10 / 20 / 30 miles).
+- **Venue Reference Map & Warning Radius Selector** (10 / 20 / 30 miles).
 - **Evacuation Decision Math**:
   $$\text{Total Evacuation Time (TET)} = (\text{Alert Time} + \text{Walk Time}) \times 1.25$$
-  Calculates Time Until Arrival (TUA), Trigger Distance, and Decision Deadline (Act Time).
-- **Import to AI Assistant**: Button to inject parameters straight into the chat assistant.
-- **PA Broadcast Generator**: Ready-to-read stadium scripts with 1-tap copy functionality.
+  Calculates Time Until Arrival (TUA), Trigger Distance, and Decision Deadline (Act Time), with 1-tap import into the AI Assistant.
+- **PA Broadcast Generator & EAP PDF Export**: Stadium announcement scripts with 1-tap copy and instant PDF export.
+
+---
+
+## 🚀 Quick Start & Free Deployment
+
+- 📖 **Deploy Free on Hugging Face Spaces ($0/month)**: Follow [DEPLOY_FREE_HF.md](DEPLOY_FREE_HF.md).
+- 💻 **Run Locally**:
+  ```bash
+  cd event-weather-safeguard
+  cp .env.example .env
+  # Add your free Google AI Studio key to .env (GEMINI_API_KEY=...)
+  uv run uvicorn app.fast_api_app:app --host 0.0.0.0 --port 7860
+  ```
+- 🐙 **GitHub Repository**: [https://github.com/felix1028/buildwithgemini-safestagewx](https://github.com/felix1028/buildwithgemini-safestagewx)
+- 🎥 **Demo Recording**: [demo_video.webm](demo_video.webm) | [demo.gif](demo.gif)
 
 ---
 
 ## 🧪 Evaluation Benchmark
 
-**Eval Query:**
+**Sample Prompt:**
 > *"I am hosting an outdoor event on August 13 at 501 Wilmington Island Road, Savannah, GA with 100 guests. Check active warning polygons, calculate evacuation decision trigger distances for 40 MPH convective storms, and provide recommended safety actions."*
-
----
-
-## 🚀 Live Links & Resources
-
-- 🌐 **Live Web Application**: [https://event-weather-safeguard-frontend-000000000000.us-east1.run.app](https://event-weather-safeguard-frontend-000000000000.us-east1.run.app)
-- 🐙 **GitHub Repository**: [https://github.com/felix1028/buildwithgemini-safestagewx](https://github.com/felix1028/buildwithgemini-safestagewx)
-- 🎥 **Demo Recording Video**: [demo_video.webm](demo_video.webm) | [demo.gif](demo.gif)
 
 ---
 
@@ -95,7 +111,7 @@ SafeStageWX leverages the full Google Cloud & Vertex AI Agent Development Kit (A
 
 Copyright © 2026 felix1028. All Rights Reserved.
 
-This project is licensed under a **Proprietary / Source-Available License**. 
+This project is licensed under a **Proprietary / Source-Available License**.
 - **Permitted**: Public viewing, cloning, and local execution for personal evaluation, peer review, academic study, and hackathon judging (including the Google Cloud / Build with Gemini Challenge).
 - **Prohibited**: Unauthorized commercial exploitation, redistribution, hosting as a commercial Software-as-a-Service (SaaS), sublicensing, or creating closed-source derivative products without explicit written authorization from the copyright holder.
 - **Safety Advisory**: Provided "AS IS" without warranty. SafeStageWX is an advisory decision-support system and does not replace official National Weather Service (NWS) directives or local emergency management commands.
