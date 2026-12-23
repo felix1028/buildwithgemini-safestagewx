@@ -14,11 +14,14 @@
   :root {
     --accent: #2563eb;
     --accent-dark: #1d4ed8;
+    --accent-light: #dbeafe;
+    --primary: #0f172a;
     --bg: #f4f6f9;
+    --bg-main: #f8fafc;
     --card-bg: #ffffff;
-    --text-primary: #1f2937;
-    --text-secondary: #6b7280;
-    --border: #e5e7eb;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border: #e2e8f0;
     --warning-bg: #fffbeb;
     --warning-border: #f59e0b;
     --warning-text: #92400e;
@@ -138,8 +141,8 @@
 
   .loc-badge {
     background: #1e293b;
-    border: 1px solid #334155;
-    color: #e2e8f0;
+    border: 1px solid #475569;
+    color: #f8fafc;
     padding: 0.25rem 0.6rem;
     border-radius: 20px;
     font-size: 0.75rem;
@@ -189,12 +192,12 @@
   }
 
   .tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent-dark);
   }
 
   .tab-btn.active .material-symbols-outlined {
-    color: var(--accent);
+    color: var(--accent-dark);
   }
 
   /* Main Container */
@@ -259,7 +262,7 @@
 
   .status-sub {
     font-size: 0.84rem;
-    color: #cbd5e1;
+    color: #e2e8f0;
   }
 
   .action-grid {
@@ -341,14 +344,26 @@
   .tool-input {
     flex: 1;
     padding: 0.6rem 0.8rem;
-    border: 1px solid var(--border);
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 0.9rem;
+    color: #0f172a;
+    background: #ffffff;
     outline: none;
   }
 
+  .tool-input::placeholder {
+    color: #475569;
+    opacity: 1;
+  }
+
+  .tool-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
   .btn-primary {
-    background: var(--accent);
+    background: var(--accent-dark);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -362,10 +377,10 @@
     gap: 0.4rem;
   }
 
-  .btn-primary:active { background: var(--accent-dark); }
+  .btn-primary:active { background: #1e40af; }
 
   .btn-warning {
-    background: #f59e0b;
+    background: #b45309;
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -377,20 +392,23 @@
 
   .btn-outline {
     background: #ffffff;
-    border: 1px solid var(--border);
-    color: var(--text-primary);
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
     border-radius: 8px;
-    padding: 0.6rem 0.8rem;
-    font-size: 0.82rem;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
     text-align: left;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
-  .btn-outline:active { background: #f8fafc; }
+  .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn-outline:active { background: #f1f5f9; }
 
   /* Map Container */
   .map-box {
@@ -409,49 +427,110 @@
 
   /* Chat Pane Styles */
   #chat-pane {
-    padding: 0;
-    height: 100%;
+    padding: 1rem;
+    gap: 0.75rem;
     max-width: 800px;
   }
 
   .chat-history {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 300px;
+    max-height: min(56vh, 540px);
     overflow-y: auto;
+    scroll-behavior: smooth;
     padding: 1rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
   }
 
   .chat-msg {
-    max-width: 88%;
-    padding: 0.75rem 1rem;
+    max-width: 90%;
+    padding: 0.85rem 1.05rem;
     border-radius: 14px;
-    font-size: 0.92rem;
-    line-height: 1.45;
+    font-size: 0.93rem;
+    line-height: 1.55;
     word-break: break-word;
   }
 
   .chat-msg.user {
     align-self: flex-end;
-    background: var(--accent);
+    background: #1d4ed8;
     color: #ffffff;
     border-bottom-right-radius: 4px;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
   }
 
   .chat-msg.agent {
     align-self: flex-start;
     background: #ffffff;
-    border: 1px solid var(--border);
-    color: var(--text-primary);
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
     border-bottom-left-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  .chat-msg.agent h1,
+  .chat-msg.agent h2,
+  .chat-msg.agent h3,
+  .chat-msg.agent h4 {
+    color: #0f172a;
+  }
+
+  .chat-msg.agent p,
+  .chat-msg.agent li,
+  .chat-msg.agent strong {
+    color: #0f172a;
+  }
+
+  .chat-msg.agent em {
+    color: #1e293b;
+  }
+
+  .chat-msg.agent a {
+    color: #075985;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .chat-msg.agent a:hover {
+    color: #0c4a6e;
+  }
+
+  .chat-msg.agent code {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #0c4a6e;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.88em;
+  }
+
+  .chat-msg.agent hr {
+    border: 0;
+    border-top: 1px solid #cbd5e1;
+    margin: 0.75rem 0;
+  }
+
+  .chat-msg.agent blockquote {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+    background: #f8fafc;
+    border-left: 3px solid #475569;
+    border-radius: 4px;
+    color: #1e293b;
   }
 
   .chat-input-bar {
-    padding: 0.75rem 1rem;
+    padding: 0.65rem 0.85rem;
     background: #ffffff;
-    border-top: 1px solid var(--border);
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     display: flex;
     gap: 0.5rem;
     align-items: center;
@@ -459,42 +538,111 @@
 
   .chat-input-bar input {
     flex: 1;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--border);
+    padding: 0.7rem 0.95rem;
+    border: 1px solid #cbd5e1;
     border-radius: 20px;
     font-size: 0.92rem;
+    color: #0f172a;
+    background: #ffffff;
     outline: none;
+  }
+
+  .chat-input-bar input::placeholder {
+    color: #475569;
+    opacity: 1;
+  }
+
+  .chat-input-bar input:focus {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
   }
 
   .chat-input-bar button {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: var(--accent);
+    background: #1d4ed8;
     color: #ffffff;
     border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .chat-input-bar button:hover {
+    background: #1e40af;
+  }
+
+  #quick-prompts-card .btn-outline {
+    color: #0f172a;
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  #quick-prompts-card .btn-outline:hover {
+    background: #f5f3ff;
+    border-color: #7c3aed;
+  }
+
+  #quick-prompts-card .btn-outline .material-symbols-outlined {
+    color: #5b21b6;
+    font-size: 1.05rem;
+    flex-shrink: 0;
   }
 
   /* A2UI card styles */
   .a2card {
-    border: 1px solid var(--border);
+    border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 1rem;
     background: #ffffff;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    color: #0f172a;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
     margin-top: 0.5rem;
   }
   .a2col { display: flex; flex-direction: column; gap: 0.4rem; }
   .a2row { display: flex; flex-direction: row; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-  .a2text { margin: 0; line-height: 1.4; }
-  .a2text.a2-h2 { font-size: 1.1rem; font-weight: 700; }
-  .a2text.a2-h3 { font-size: 0.98rem; font-weight: 600; }
-  .a2text.a2-caption { font-size: 0.8rem; color: var(--text-secondary); }
-  .a2divider { border: none; border-top: 1px solid var(--border); margin: 0.4rem 0; width: 100%; }
+  .a2text { margin: 0; line-height: 1.45; color: #0f172a; }
+  .a2text.a2-h2 { font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+  .a2text.a2-h3 { font-size: 0.98rem; font-weight: 600; color: #0f172a; }
+  .a2text.a2-caption { font-size: 0.82rem; color: #334155; }
+  .a2divider { border: none; border-top: 1px solid #cbd5e1; margin: 0.4rem 0; width: 100%; }
+
+  /* Persistent Safety Notice Footer & Modal Callout */
+  .safety-notice-banner {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-left: 4px solid #fbbf24;
+    border-radius: 10px;
+    color: #f8fafc;
+    line-height: 1.55;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  }
+
+  .safety-notice-banner .safety-notice-title {
+    font-weight: 800;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .safety-notice-banner strong {
+    color: #ffffff;
+  }
+
+  .safety-notice-banner a {
+    color: #7dd3fc;
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .safety-notice-banner a:hover {
+    color: #bae6fd;
+  }
 
   /* Broadcast Modal */
   .modal-overlay {
@@ -542,7 +690,7 @@
     <span id="backend-status-pill" class="backend-status-pill" role="status" aria-live="polite"></span>
   </div>
   <div style="display: flex; align-items: center; gap: 0.5rem;">
-    <button onclick="exportSafetyReport()" style="background: #0284c7; border: 1px solid #0369a1; color: white; padding: 5px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
+    <button onclick="exportSafetyReport()" style="background: #0369a1; border: 1px solid #0284c7; color: #ffffff; padding: 5px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; box-shadow: 0 2px 6px rgba(3,105,161,0.3);">
       <span class="material-symbols-outlined" style="font-size: 0.95rem;">picture_as_pdf</span>
       Export Safety Report
     </button>
@@ -579,11 +727,11 @@
     <!-- 1. TOP: CALL TO ACTION Status Banner with Dynamic Alert Polygon Status -->
     <div class="status-banner" id="main-status-banner">
       <div class="status-header">
-        <span class="status-tag" id="banner-tag" style="background: rgba(14, 165, 233, 0.18); color: #38bdf8; border: 1px solid #0284c7; font-weight: 700;">
+        <span class="status-tag" id="banner-tag" style="background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid #38bdf8; font-weight: 700;">
           <span class="material-symbols-outlined" style="font-size: 1rem;">edit_calendar</span>
           🗓️ EVENT SETUP REQUIRED
         </span>
-        <span id="banner-time" style="font-size: 0.75rem; color: #cbd5e1;">SafeStageWX Ready</span>
+        <span id="banner-time" style="font-size: 0.75rem; color: #e2e8f0;">SafeStageWX Ready</span>
       </div>
       <div class="status-title" id="banner-event-title">No Event Configured</div>
       <div class="status-sub" id="banner-event-sub">Click "Configure Event" to enter a U.S. venue address (covered by the National Weather Service), event date, and expected attendees.</div>
@@ -624,11 +772,11 @@
               Long-Term Seasonal Risk Profile
             </div>
           </div>
-          <span id="climo-days-badge" class="status-tag" style="background: rgba(37,99,235,0.15); color: var(--accent); font-weight: 700; font-size: 0.75rem;">
+          <span id="climo-days-badge" class="status-tag" style="background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 0.75rem;">
             Loading Climate Data...
           </span>
         </div>
-        <div id="climo-annual-pos-badge" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.55rem; background: rgba(234, 179, 8, 0.15); color: #b45309; border-radius: 6px; font-size: 0.76rem; font-weight: 700; margin-top: 0.3rem;">
+        <div id="climo-annual-pos-badge" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.55rem; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 0.76rem; font-weight: 700; margin-top: 0.3rem;">
           <span class="material-symbols-outlined" style="font-size: 0.9rem;">trending_up</span>
           <span id="climo-annual-pos-text">Analyzing annual temperature envelope...</span>
         </div>
@@ -661,7 +809,7 @@
             <span class="material-symbols-outlined" style="color: #ef4444;">equalizer</span>
             <span>Micro-Seasonal Temperature Distribution (±14 Days)</span>
           </div>
-          <span id="sample-days-badge" class="status-tag" style="background: rgba(16,185,129,0.15); color: #059669; font-size: 0.7rem;">
+          <span id="sample-days-badge" class="status-tag" style="background: #ecfdf5; color: #065f46; font-size: 0.7rem;">
             15-Yr Empirical Sample
           </span>
         </div>
@@ -675,23 +823,23 @@
         <!-- Percentiles Pill Grid -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.65rem;">
           <div style="background: var(--bg); border: 1px solid var(--border); padding: 0.55rem 0.7rem; border-radius: 8px;">
-            <div style="font-size: 0.72rem; font-weight: 700; color: #ef4444; display: flex; align-items: center; gap: 0.25rem;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #b91c1c; display: flex; align-items: center; gap: 0.25rem;">
               <span class="material-symbols-outlined" style="font-size: 0.85rem;">wb_sunny</span> DAYTIME HIGHS
             </div>
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.25rem;">
               <span style="font-size: 0.75rem; color: var(--text-secondary);">Median: <strong id="p50-high" style="color: var(--text-primary);">--</strong></span>
-              <span style="font-size: 0.75rem; color: var(--text-secondary);">P10–P90: <strong id="p10-p90-high" style="color: #ef4444;">--</strong></span>
+              <span style="font-size: 0.75rem; color: var(--text-secondary);">P10–P90: <strong id="p10-p90-high" style="color: #b91c1c;">--</strong></span>
             </div>
             <div id="heat-threat-sub" style="font-size: 0.68rem; color: var(--text-secondary); margin-top: 0.2rem;">Record Max: --</div>
           </div>
 
           <div style="background: var(--bg); border: 1px solid var(--border); padding: 0.55rem 0.7rem; border-radius: 8px;">
-            <div style="font-size: 0.72rem; font-weight: 700; color: #3b82f6; display: flex; align-items: center; gap: 0.25rem;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #1d4ed8; display: flex; align-items: center; gap: 0.25rem;">
               <span class="material-symbols-outlined" style="font-size: 0.85rem;">bedtime</span> OVERNIGHT LOWS
             </div>
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.25rem;">
               <span style="font-size: 0.75rem; color: var(--text-secondary);">Median: <strong id="p50-low" style="color: var(--text-primary);">--</strong></span>
-              <span style="font-size: 0.75rem; color: var(--text-secondary);">P10–P90: <strong id="p10-p90-low" style="color: #3b82f6;">--</strong></span>
+              <span style="font-size: 0.75rem; color: var(--text-secondary);">P10–P90: <strong id="p10-p90-low" style="color: #1d4ed8;">--</strong></span>
             </div>
             <div id="freeze-threat-sub" style="font-size: 0.68rem; color: var(--text-secondary); margin-top: 0.2rem;">Record Min: --</div>
           </div>
@@ -702,10 +850,10 @@
       <div class="tool-card" style="padding: 0.85rem; border-color: #06b6d4; background: linear-gradient(to bottom, var(--card-bg), rgba(6,182,212,0.03));">
         <div class="status-header" style="margin-bottom: 0.4rem;">
           <div style="font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 0.35rem;">
-            <span class="material-symbols-outlined" style="color: #0891b2;">water</span>
+            <span class="material-symbols-outlined" style="color: #0e7490;">water</span>
             <span>NOAA CPC ENSO Teleconnection & Climate Driver</span>
           </div>
-          <span id="enso-phase-badge" class="status-tag" style="background: rgba(6,182,212,0.15); color: #0891b2; font-size: 0.72rem; font-weight: 700;">
+          <span id="enso-phase-badge" class="status-tag" style="background: #ecfeff; color: #155e75; font-size: 0.72rem; font-weight: 700;">
             Checking ENSO Phase...
           </span>
         </div>
@@ -724,7 +872,7 @@
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
         <!-- Rain Probabilities -->
         <div class="tool-card" style="padding: 0.8rem; margin-bottom: 0;">
-          <div style="font-size: 0.76rem; font-weight: 700; color: #0284c7; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem;">
+          <div style="font-size: 0.76rem; font-weight: 700; color: #0369a1; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem;">
             <span class="material-symbols-outlined" style="font-size: 0.95rem;">rainy</span>
             RAIN PROBABILITY
           </div>
@@ -740,7 +888,7 @@
 
         <!-- Structural Wind Thresholds -->
         <div class="tool-card" style="padding: 0.8rem; margin-bottom: 0;">
-          <div style="font-size: 0.76rem; font-weight: 700; color: #d97706; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem;">
+          <div style="font-size: 0.76rem; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem;">
             <span class="material-symbols-outlined" style="font-size: 0.95rem;">air</span>
             WIND GUSTS (ANSI E1.21)
           </div>
@@ -750,7 +898,7 @@
           </div>
           <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.3rem; line-height: 1.4;">
             • Canopy Limit (>25 mph): <strong id="climo-pct-25" style="color: var(--text-primary);">--%</strong><br>
-            • Stage Limit (>35 mph): <strong id="climo-pct-35" style="color: #ef4444;">--%</strong>
+            • Stage Limit (>35 mph): <strong id="climo-pct-35" style="color: #b91c1c;">--%</strong>
           </div>
         </div>
       </div>
@@ -786,7 +934,7 @@
           <span class="material-symbols-outlined" style="color: #ef4444;">location_on</span>
           <span>Event Location & Live Weather Radar Map</span>
         </div>
-        <span class="status-tag" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-size: 0.72rem;">
+        <span class="status-tag" style="background: #ecfdf5; color: #065f46; font-size: 0.72rem;">
           <span class="material-symbols-outlined" style="font-size: 0.85rem;">verified</span>
           Live Radar Overlay
         </span>
@@ -816,9 +964,9 @@
     <!-- 3. ACTION GRID: Active Warning Polygon & Lead Time To Shelter (Below Map) -->
     <div class="action-grid">
       <div class="action-card" style="border-color: #ef4444;">
-        <span class="material-symbols-outlined card-icon" style="color: #ef4444;">warning</span>
+        <span class="material-symbols-outlined card-icon" style="color: #b91c1c;">warning</span>
         <span class="card-label">Active NWS Polygon</span>
-        <span class="card-val" id="md-status" style="color: #ef4444; font-weight: 700;">⚠️ Thunderstorm Warning</span>
+        <span class="card-val" id="md-status" style="color: #b91c1c; font-weight: 700;">⚠️ Thunderstorm Warning</span>
       </div>
       <div class="action-card" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 0.8rem 1rem;">
         <div style="display: flex; flex-direction: column; gap: 0.2rem;">
@@ -883,14 +1031,14 @@
           <span class="material-symbols-outlined" style="color: #0284c7;">feed</span>
           <span>NWS Meteorologist Forecast Briefing</span>
         </div>
-        <a id="afd-web-link" href="https://forecast.weather.gov/product.php?site=CHS&product=AFD&issuedby=CHS" target="_blank" rel="noopener noreferrer" style="font-size: 0.75rem; color: #0284c7; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 0.2rem; background: #e0f2fe; padding: 3px 8px; border-radius: 12px; border: 1px solid #bae6fd;">
+        <a id="afd-web-link" href="https://forecast.weather.gov/product.php?site=CHS&product=AFD&issuedby=CHS" target="_blank" rel="noopener noreferrer" style="font-size: 0.75rem; color: #075985; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 0.2rem; background: #e0f2fe; padding: 3px 8px; border-radius: 12px; border: 1px solid #bae6fd;">
           <span class="material-symbols-outlined" style="font-size: 0.85rem;">open_in_new</span>
           Official NWS Page
         </a>
       </div>
       <div style="font-size: 0.78rem; color: #0f172a; margin-top: 0.4rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-        <span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 6px; font-weight: 700;">WFO Office: <strong id="afd-cwa-badge">CHS (Charleston, SC)</strong></span>
-        <span id="afd-time-stamp" style="color: #64748b; font-size: 0.72rem;">Issued: Loading...</span>
+        <span style="background: #e0f2fe; color: #075985; padding: 2px 6px; border-radius: 6px; font-weight: 700;">WFO Office: <strong id="afd-cwa-badge">CHS (Charleston, SC)</strong></span>
+        <span id="afd-time-stamp" style="color: #475569; font-size: 0.72rem;">Issued: Loading...</span>
       </div>
 
       <!-- Plain English Briefing Summary -->
@@ -913,13 +1061,20 @@
       </div>
     </div>
 
-    <!-- Quick Safeguard Prompts for Agent -->
-    <div class="tool-card" style="margin-top: 0.75rem; border-color: #8b5cf6;">
-      <div class="tool-title" style="font-size: 0.88rem;" id="quick-prompts-title">
-        <span class="material-symbols-outlined" style="color: #8b5cf6;" id="quick-prompts-icon">psychology</span>
+    <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+      <input type="text" id="chat-input" maxlength="2000" placeholder="Ask about weather threats or safety rules..." required>
+      <button type="submit" aria-label="Send message">
+        <span class="material-symbols-outlined" style="font-size: 1.2rem;">send</span>
+      </button>
+    </form>
+
+    <!-- Quick Safeguard Prompts for Agent (Positioned below the chat input bar) -->
+    <div class="tool-card" id="quick-prompts-card" style="border-color: #7c3aed;">
+      <div class="tool-title" style="font-size: 0.9rem; color: #0f172a;" id="quick-prompts-title">
+        <span class="material-symbols-outlined" style="color: #6d28d9;" id="quick-prompts-icon">psychology</span>
         <span id="quick-prompts-header-text">Quick Safeguard Agent Queries</span>
       </div>
-      <div id="quick-prompts-list" style="display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.45rem;">
+      <div id="quick-prompts-list" style="display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.25rem;">
         <button class="btn-outline" id="quick-prompt-btn-1">
           <span>🔍 Loading Queries...</span>
           <span class="material-symbols-outlined">send</span>
@@ -938,13 +1093,6 @@
         </button>
       </div>
     </div>
-
-    <form class="chat-input-bar" onsubmit="handleChatSubmit(event)" style="margin-top: 0.75rem;">
-      <input type="text" id="chat-input" maxlength="2000" placeholder="Ask about weather threats or safety rules..." required>
-      <button type="submit">
-        <span class="material-symbols-outlined" style="font-size: 1.2rem;">send</span>
-      </button>
-    </form>
   </div>
 
   <!-- TAB 3: SAFETY TOOLS & CONFIGURATION -->
@@ -995,7 +1143,7 @@
       <div class="action-card">
         <span class="material-symbols-outlined card-icon" style="color: #f59e0b;">thunderstorm</span>
         <span class="card-label">Warning Radius Buffer</span>
-        <span class="card-val" id="radius-val" style="color: #d97706;">20 Mile Radius</span>
+        <span class="card-val" id="radius-val" style="color: #b45309;">20 Mile Radius</span>
       </div>
     </div>
 
@@ -1052,10 +1200,10 @@
       <!-- Step 3: Act (Trigger Threshold & Deadline) -->
       <div id="nws-act-box" style="background: #ecfdf5; border: 1px solid #10b981; padding: 0.75rem; border-radius: 10px; display: flex; flex-direction: column; gap: 0.4rem;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: 800; font-size: 0.82rem; color: #065f46;">STEP 3 — Act (Trigger Threshold)</span>
-          <span id="nws-status-badge" style="font-size: 0.72rem; background: #10b981; color: white; padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 800;">SAFE / MONITORING</span>
+          <span style="font-weight: 800; font-size: 0.82rem; color: #0f172a;">STEP 3 — Act (Trigger Threshold)</span>
+          <span id="nws-status-badge" style="font-size: 0.72rem; background: #047857; color: #ffffff; padding: 0.15rem 0.55rem; border-radius: 12px; font-weight: 800;">SAFE / MONITORING</span>
         </div>
-        <div style="font-size: 0.85rem; color: #047857; line-height: 1.4;">
+        <div style="font-size: 0.85rem; color: #0f172a; line-height: 1.45;">
           🎯 <strong>Trigger Distance:</strong> Evacuate when storm reaches <strong id="nws-trigger-dist-val">20 Miles</strong> from venue.<br>
           ⏱️ <strong>Time Until Arrival:</strong> <span id="nws-tua-val">18 mins</span> to 8-mile lightning zone.<br>
           ⏰ <strong>Decision Deadline (Act Time):</strong> <span id="nws-act-time-val">Current Time</span>
@@ -1064,10 +1212,10 @@
 
       <!-- Import & Export Buttons -->
       <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-        <button class="btn-primary" style="flex: 1; justify-content: center; background: #8b5cf6 !important; border-color: #7c3aed !important;" onclick="importEvacToAgent()">
+        <button class="btn-primary" style="flex: 1; justify-content: center; background: #6d28d9 !important; border-color: #5b21b6 !important;" onclick="importEvacToAgent()">
           Import Decision Parameters into AI Assistant
         </button>
-        <button class="btn-primary" style="flex: 1; justify-content: center; background: #0284c7 !important; border-color: #0369a1 !important;" onclick="exportSafetyReport()">
+        <button class="btn-primary" style="flex: 1; justify-content: center; background: #0369a1 !important; border-color: #075985 !important;" onclick="exportSafetyReport()">
           <span class="material-symbols-outlined" style="font-size: 1.05rem;">picture_as_pdf</span>
           Export Safety Report (PDF)
         </button>
@@ -1106,14 +1254,14 @@
 
   </div>
   <!-- Persistent Dashboard Safety & Liability Footer -->
-  <footer style="margin: 2rem 0 1.5rem 0; padding: 0.85rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(15, 23, 42, 0.45); border-radius: 8px; font-size: 0.74rem; color: var(--text-secondary); line-height: 1.5;">
-    <div style="font-weight: 800; color: #facc15; display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
-      <span class="material-symbols-outlined" style="font-size: 1rem; color: #facc15;">warning</span>
+  <footer class="safety-notice-banner" style="max-width: 800px; width: calc(100% - 2rem); margin: 1.25rem auto 1.5rem auto; padding: 0.95rem 1.25rem; font-size: 0.78rem;">
+    <div class="safety-notice-title">
+      <span class="material-symbols-outlined" style="font-size: 1.05rem; color: #fcd34d;">warning</span>
       <span>Important Safety Notice</span>
     </div>
-    <ul style="margin: 0; padding-left: 1.2rem; list-style-type: disc;">
-      <li style="margin-bottom: 0.25rem;"><strong style="color: #ffffff;">Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
-      <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
+    <ul style="margin: 0; padding-left: 1.2rem; list-style-type: disc; color: #f8fafc;">
+      <li style="margin-bottom: 0.3rem;"><strong>Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
+      <li><strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License &amp; Limitation of Liability</a> for full terms.</li>
     </ul>
   </footer>
 </main>
@@ -1180,14 +1328,14 @@
       </div>
 
       <!-- Safety Advisory & Limitation of Liability Callout -->
-      <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 8px; padding: 0.65rem 0.8rem; font-size: 0.74rem; line-height: 1.45; color: #f1f5f9; margin-top: 0.15rem;">
-        <div style="font-weight: 800; color: #facc15; display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
-          <span class="material-symbols-outlined" style="font-size: 1rem; color: #facc15;">warning</span>
+      <div class="safety-notice-banner" style="padding: 0.75rem 0.9rem; font-size: 0.76rem; margin-top: 0.15rem;">
+        <div class="safety-notice-title">
+          <span class="material-symbols-outlined" style="font-size: 1rem; color: #fcd34d;">warning</span>
           <span>Important Safety Notice</span>
         </div>
-        <ul style="margin: 0; padding-left: 1rem; list-style-type: disc;">
-          <li style="margin-bottom: 0.25rem;"><strong style="color: #ffffff;">Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
-          <li><strong style="color: #ffffff;">Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.</li>
+        <ul style="margin: 0; padding-left: 1.1rem; list-style-type: disc; color: #f8fafc;">
+          <li style="margin-bottom: 0.25rem;"><strong>Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.</li>
+          <li><strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided &quot;as is&quot; &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License &amp; Limitation of Liability</a> for full terms.</li>
         </ul>
       </div>
 
@@ -1477,7 +1625,7 @@
         actBox.style.borderColor = '#ef4444';
       }
       if (badge) {
-        badge.style.background = '#ef4444';
+        badge.style.background = '#b91c1c';
         badge.style.color = '#ffffff';
         badge.innerText = '🚨 LATE! TRIGGER EVACUATION NOW';
       }
@@ -1488,7 +1636,7 @@
         actBox.style.borderColor = '#f59e0b';
       }
       if (badge) {
-        badge.style.background = '#f59e0b';
+        badge.style.background = '#b45309';
         badge.style.color = '#ffffff';
         badge.innerText = '⚠️ DECISION DEADLINE APPROACHING';
       }
@@ -1497,6 +1645,11 @@
       if (actBox) {
         actBox.style.background = '#ecfdf5';
         actBox.style.borderColor = '#10b981';
+      }
+      if (badge) {
+        badge.style.background = '#047857';
+        badge.style.color = '#ffffff';
+        badge.innerText = 'SAFE / MONITORING';
       }
     }
 
@@ -1907,13 +2060,13 @@ Please import and acknowledge these parameters for future decision making and ev
         </ul>
       </div>
 
-      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 11px; color: #92400e; line-height: 1.45;">
-        <strong style="color: #b45309;">⚠️ Important Safety Notice:</strong><br>
+      <div style="background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #b45309; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 11px; color: #0f172a; line-height: 1.45;">
+        <strong style="color: #78350f;">⚠️ Important Safety Notice:</strong><br>
         • <strong>Not an Official Source:</strong> SafeStageWX is an advisory planning aid, not a replacement for official NOAA National Weather Service dispatches or emergency management orders.<br>
-        • <strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided "as is" &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #b45309; text-decoration: underline;">License &amp; Limitation of Liability</a> for full terms.
+        • <strong>Liability &amp; Terms:</strong> Life-safety decisions must always follow official authorities. Provided "as is" &mdash; see the <a href="https://github.com/felix1028/buildwithgemini-safestagewx/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: #075985; text-decoration: underline; font-weight: 600;">License &amp; Limitation of Liability</a> for full terms.
       </div>
 
-      <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 11px; color: #94a3b8;">
+      <div style="text-align: center; border-top: 1px solid #cbd5e1; padding-top: 12px; font-size: 11px; color: #475569;">
         Generated by SafeStageWX AI Agent • Powered by Google Gemini & NWS Weather Guidance
       </div>
     `;
@@ -2112,15 +2265,15 @@ Please import and acknowledge these parameters for future decision making and ev
       if (agentMsg) {
         agentMsg.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.3rem;">
-            <div style="font-size: 0.88rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 0.35rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: #1e40af; display: flex; align-items: center; gap: 0.35rem;">
               <span class="material-symbols-outlined" style="font-size: 1.05rem;">security</span>
               SafeStageWX AI Safety Assistant
             </div>
-            <span style="background: rgba(14, 165, 233, 0.12); color: var(--accent); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
+            <span style="background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700;">
               ✨ Ready to Assist
             </span>
           </div>
-          <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
+          <div style="font-size: 0.85rem; line-height: 1.55; color: #0f172a;">
             Welcome to <strong>SafeStageWX</strong> — engineered exclusively for <strong>United States outdoor venues</strong> covered by the National Weather Service (NWS) and NOAA Storm Prediction Center (SPC).<br><br>
             Please configure your U.S. event details using the <strong>"Configure Event"</strong> button above to activate location-specific weather monitoring, 15-year climatological distributions, and crowd evacuation protocols.<br><br>
             You can also ask me general questions about U.S. outdoor event weather safety, structural wind limits under ANSI E1.21, or emergency action plans anytime!
@@ -2155,15 +2308,15 @@ Please import and acknowledge these parameters for future decision making and ev
       if (agentMsg) {
         agentMsg.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.3rem;">
-            <div style="font-size: 0.88rem; font-weight: 800; color: #2563eb; display: flex; align-items: center; gap: 0.35rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: #1e40af; display: flex; align-items: center; gap: 0.35rem;">
               <span class="material-symbols-outlined" style="font-size: 1.05rem;">calendar_month</span>
               SafeStageWX Climatological Planning Assistant
             </div>
-            <span style="background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
+            <span style="background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700;">
               🗓️ 15-Yr Climatology • ${eDaysUntil} Days Out
             </span>
           </div>
-          <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
+          <div style="font-size: 0.85rem; line-height: 1.55; color: #0f172a;">
             Hello! Your event <strong>${eTitle}</strong> at <strong>${eAddress}</strong> is scheduled for <strong>${eDate}</strong> (${eDaysUntil} days away).<br><br>
             Because this date is beyond the 7-day NWS deterministic forecast window, I specialize in analyzing <strong>15-year empirical climate distributions</strong>, <strong>P10/P50/P90 percentile heat/wind/rain thresholds</strong>, and <strong>NOAA CPC ENSO (El Niño / La Niña) teleconnections</strong> to help you budget for temporary flooring, calculate heat/cold safeguards, and design ANSI E1.21 wind-resistant structures.<br><br>
             What seasonal weather mitigation or site layout questions can I answer for you?
@@ -2199,15 +2352,15 @@ Please import and acknowledge these parameters for future decision making and ev
       if (agentMsg) {
         agentMsg.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.3rem;">
-            <div style="font-size: 0.88rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 0.35rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: #075985; display: flex; align-items: center; gap: 0.35rem;">
               <span class="material-symbols-outlined" style="font-size: 1.05rem;">event</span>
               SafeStageWX Forecast & Lead Time Assistant
             </div>
-            <span style="background: rgba(2,132,199,0.12); color: #0284c7; border: 1px solid rgba(2,132,199,0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
+            <span style="background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700;">
               📅 NWS 7-Day Window • ${eDaysUntil} Days Out
             </span>
           </div>
-          <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
+          <div style="font-size: 0.85rem; line-height: 1.55; color: #0f172a;">
             Hello! Your event <strong>${eTitle}</strong> at <strong>${eAddress}</strong> is approaching in <strong>${eDaysUntil} days</strong> on <strong>${eDate}</strong> for <strong>${eGuests} attendees</strong>.<br><br>
             I am actively monitoring the National Weather Service 7-day point forecast, Storm Prediction Center (SPC) convective outlooks, and egress lead-time calculations so your incident command team is fully prepared before event day.<br><br>
             What forecast trends or preparatory safety protocols would you like to review?
@@ -2243,15 +2396,15 @@ Please import and acknowledge these parameters for future decision making and ev
       if (agentMsg) {
         agentMsg.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.3rem;">
-            <div style="font-size: 0.88rem; font-weight: 800; color: #dc2626; display: flex; align-items: center; gap: 0.35rem;">
+            <div style="font-size: 0.9rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.35rem;">
               <span class="material-symbols-outlined" style="font-size: 1.05rem;">radar</span>
               SafeStageWX Tactical Live Monitor Assistant
             </div>
-            <span style="background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3); border-radius: 6px; padding: 2px 7px; font-size: 0.72rem; font-weight: 700;">
+            <span style="background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700;">
               🚨 TODAY IS EVENT DAY • Live Radar Sync
             </span>
           </div>
-          <div style="font-size: 0.82rem; line-height: 1.5; color: var(--text-primary);">
+          <div style="font-size: 0.85rem; line-height: 1.55; color: #0f172a;">
             <strong>TODAY IS EVENT DAY:</strong> Monitoring live real-time conditions for <strong>${eTitle}</strong> at <strong>${eAddress}</strong> (${eGuests} guests, 20-Mile Radius Active).<br><br>
             I am continuously tracking active NWS warnings/watches, SPC mesoscale discussions, Doppler radar storm cell vectors, and lightning arrival times.<br><br>
             What tactical weather safety guidance, shelter trigger advisories, or PA announcement scripts do you need right now?
@@ -2713,10 +2866,10 @@ Please import and acknowledge these parameters for future decision making and ev
     const sList = document.getElementById("climo-safeguards-list");
     if (sList && report.hazards) {
       sList.innerHTML = report.hazards.map(h => `
-        <div style="background: var(--bg); border: 1px solid var(--border); border-left: 4px solid ${h.level === "HIGH" || h.level === "EXTREME" ? "#ef4444" : "#f59e0b"}; padding: 0.6rem 0.75rem; border-radius: 6px;">
+        <div style="background: var(--bg); border: 1px solid var(--border); border-left: 4px solid ${h.level === "HIGH" || h.level === "EXTREME" ? "#dc2626" : "#d97706"}; padding: 0.6rem 0.75rem; border-radius: 6px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary);">${escapeHtml(h.title)}</div>
-            <span class="status-tag" style="font-size: 0.68rem; background: ${h.level === "HIGH" || h.level === "EXTREME" ? "rgba(239,68,68,0.15)" : "rgba(245,158,11,0.15)"}; color: ${h.level === "HIGH" || h.level === "EXTREME" ? "#dc2626" : "#d97706"};">${escapeHtml(h.level)} RISK</span>
+            <span class="status-tag" style="font-size: 0.68rem; background: ${h.level === "HIGH" || h.level === "EXTREME" ? "#fee2e2" : "#fef3c7"}; color: ${h.level === "HIGH" || h.level === "EXTREME" ? "#991b1b" : "#92400e"};">${escapeHtml(h.level)} RISK</span>
           </div>
           <div style="font-size: 0.74rem; color: var(--text-secondary); margin: 0.25rem 0;">${escapeHtml(h.stat_callout)}</div>
           <ul style="margin: 0.35rem 0 0 1rem; padding: 0; font-size: 0.74rem; color: var(--text-primary); line-height: 1.45;">
@@ -2904,7 +3057,7 @@ Please import and acknowledge these parameters for future decision making and ev
       `;
     }
     if (mdStatus) {
-      mdStatus.style.color = "#f59e0b";
+      mdStatus.style.color = "#b45309";
       mdStatus.innerText = "⚠️ NWS Unavailable";
     }
   }
@@ -2997,10 +3150,10 @@ Please import and acknowledge these parameters for future decision making and ev
       // 4. Update Decision Metric card status
       if (mdStatus) {
         if (sev === "CRITICAL") {
-          mdStatus.style.color = "#ef4444";
+          mdStatus.style.color = "#b91c1c";
           mdStatus.innerText = `⚠️ ${alerts[0] || 'Warning Polygon'}`;
         } else if (alerts.length > 0) {
-          mdStatus.style.color = "#f59e0b";
+          mdStatus.style.color = "#b45309";
           mdStatus.innerText = `⚠️ ${alerts[0]}`;
         } else {
           mdStatus.style.color = "var(--text-primary)";
@@ -3232,12 +3385,16 @@ Please import and acknowledge these parameters for future decision making and ev
       } else {
         agentMsgEl.textContent = "(No response content returned)";
       }
+      const chatHistoryEl = document.getElementById('chat-history');
+      if (chatHistoryEl) chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
     } catch (err) {
       agentMsgEl.innerHTML = '';
       const errSpan = document.createElement('span');
       errSpan.style.color = 'var(--danger-text)';
       errSpan.textContent = `Error reaching agent: ${err?.message || 'Network error'}`;
       agentMsgEl.appendChild(errSpan);
+      const chatHistoryEl = document.getElementById('chat-history');
+      if (chatHistoryEl) chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
     }
   }
 
@@ -3385,9 +3542,9 @@ Please import and acknowledge these parameters for future decision making and ev
 
     function inlineFormat(str) {
       return escapeHtml(str)
-        .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #ffffff; font-weight: 700;">$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em style="color: #cbd5e1;">$1</em>')
-        .replace(/`([^`]+)`/g, '<code style="background: rgba(255,255,255,0.12); padding: 1px 4px; border-radius: 4px; font-family: monospace; font-size: 0.88em; color: #38bdf8;">$1</code>');
+        .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #0f172a; font-weight: 700;">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em style="color: #1e293b; font-style: italic;">$1</em>')
+        .replace(/`([^`]+)`/g, '<code style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.88em; color: #0c4a6e;">$1</code>');
     }
 
     for (let i = 0; i < lines.length; i++) {
@@ -3396,35 +3553,49 @@ Please import and acknowledge these parameters for future decision making and ev
       // Horizontal Rules
       if (/^(\-{3,}|\*{3,}|_{3,})$/.test(line.trim())) {
         if (inList) { html += "</ul>"; inList = false; }
-        html += '<hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.15); margin: 0.75rem 0;">';
+        html += '<hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 0.75rem 0;">';
         continue;
       }
 
       // Headers
+      const h4Match = line.match(/^####\s+(.*)/);
+      if (h4Match) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<h4 style="margin: 0.65rem 0 0.3rem; font-size: 0.96rem; font-weight: 700; color: #1e293b;">${inlineFormat(h4Match[1])}</h4>`;
+        continue;
+      }
       const h3Match = line.match(/^###\s+(.*)/);
       if (h3Match) {
         if (inList) { html += "</ul>"; inList = false; }
-        html += `<h3 style="margin: 0.75rem 0 0.35rem; font-size: 1.05rem; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 0.3rem;">${inlineFormat(h3Match[1])}</h3>`;
+        html += `<h3 style="margin: 0.75rem 0 0.35rem; font-size: 1.04rem; font-weight: 800; color: #1e3a8a; display: flex; align-items: center; gap: 0.3rem;">${inlineFormat(h3Match[1])}</h3>`;
         continue;
       }
       const h2Match = line.match(/^##\s+(.*)/);
       if (h2Match) {
         if (inList) { html += "</ul>"; inList = false; }
-        html += `<h2 style="margin: 0.95rem 0 0.45rem; font-size: 1.15rem; font-weight: 800; color: #7dd3fc; border-bottom: 1px solid rgba(125,211,252,0.25); padding-bottom: 0.25rem;">${inlineFormat(h2Match[1])}</h2>`;
+        html += `<h2 style="margin: 0.95rem 0 0.45rem; font-size: 1.12rem; font-weight: 800; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem;">${inlineFormat(h2Match[1])}</h2>`;
         continue;
       }
       const h1Match = line.match(/^#\s+(.*)/);
       if (h1Match) {
         if (inList) { html += "</ul>"; inList = false; }
-        html += `<h1 style="margin: 1.1rem 0 0.5rem; font-size: 1.25rem; font-weight: 800; color: #ffffff;">${inlineFormat(h1Match[1])}</h1>`;
+        html += `<h1 style="margin: 1.05rem 0 0.5rem; font-size: 1.22rem; font-weight: 800; color: #0f172a;">${inlineFormat(h1Match[1])}</h1>`;
+        continue;
+      }
+
+      // Blockquotes (e.g. safety notices / callouts inside AI replies)
+      const quoteMatch = line.match(/^>\s?(.*)/);
+      if (quoteMatch) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<blockquote style="margin: 0.45rem 0; padding: 0.45rem 0.75rem; background: #f8fafc; border-left: 3px solid #475569; border-radius: 4px; color: #1e293b; line-height: 1.5;">${inlineFormat(quoteMatch[1])}</blockquote>`;
         continue;
       }
 
       // Bullet Lists
       const listMatch = line.match(/^[\*\-]\s+(.*)/);
       if (listMatch) {
-        if (!inList) { html += '<ul style="margin: 0.35rem 0 0.65rem 1.2rem; padding: 0; list-style-type: disc;">'; inList = true; }
-        html += `<li style="margin-bottom: 0.28rem; line-height: 1.5; color: #f1f5f9;">${inlineFormat(listMatch[1])}</li>`;
+        if (!inList) { html += '<ul style="margin: 0.35rem 0 0.65rem 1.25rem; padding: 0; list-style-type: disc; color: #0f172a;">'; inList = true; }
+        html += `<li style="margin-bottom: 0.3rem; line-height: 1.55; color: #0f172a;">${inlineFormat(listMatch[1])}</li>`;
         continue;
       }
 
@@ -3432,7 +3603,7 @@ Please import and acknowledge these parameters for future decision making and ev
       const numMatch = line.match(/^(\d+)\.\s+(.*)/);
       if (numMatch) {
         if (inList) { html += "</ul>"; inList = false; }
-        html += `<div style="margin: 0.35rem 0 0.35rem 0.5rem; line-height: 1.5; color: #f1f5f9;"><strong style="color: #38bdf8;">${numMatch[1]}.</strong> ${inlineFormat(numMatch[2])}</div>`;
+        html += `<div style="margin: 0.35rem 0 0.35rem 0.5rem; line-height: 1.55; color: #0f172a;"><strong style="color: #1e40af;">${numMatch[1]}.</strong> ${inlineFormat(numMatch[2])}</div>`;
         continue;
       }
 
@@ -3444,7 +3615,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
       // Standard Paragraph
       if (inList) { html += "</ul>"; inList = false; }
-      html += `<p style="margin: 0 0 0.5rem 0; line-height: 1.55; color: #f1f5f9;">${inlineFormat(line)}</p>`;
+      html += `<p style="margin: 0 0 0.55rem 0; line-height: 1.55; color: #0f172a;">${inlineFormat(line)}</p>`;
     }
 
     if (inList) html += "</ul>";
