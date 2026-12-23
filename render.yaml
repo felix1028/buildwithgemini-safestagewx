@@ -15,5 +15,7 @@ services:
         value: "20"
       - key: CHAT_DAILY_GLOBAL_LIMIT
         value: "400"
+      - key: ALLOW_ORIGINS
+        value: "https://felix1028.github.io"
       - key: GEMINI_API_KEY
         sync: false

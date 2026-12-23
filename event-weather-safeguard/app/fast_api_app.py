@@ -116,7 +116,7 @@ CSP_HEADER = (
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; "
     "img-src 'self' data: blob:; "
-    "connect-src 'self'; "
+    "connect-src 'self' https://safestagewx.onrender.com; "
     "frame-src https://www.rainviewer.com https://www.openstreetmap.org; "
     "frame-ancestors 'self'; "
     "object-src 'none'; "
@@ -381,19 +381,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-allow_origins = [
-    o.strip() for o in os.getenv("ALLOW_ORIGINS", "").split(",") if o.strip()
-]
-if allow_origins:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=allow_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
-    )
-
-
 @app.middleware("http")
 async def _body_size_and_security_headers(request: Request, call_next):
     if request.method == "POST":
@@ -431,6 +418,21 @@ async def _body_size_and_security_headers(request: Request, call_next):
     )
     response.headers["Content-Security-Policy"] = CSP_HEADER
     return response
+
+
+allow_origins = [
+    o.strip().rstrip("/")
+    for o in os.getenv("ALLOW_ORIGINS", "https://felix1028.github.io").split(",")
+    if o.strip().rstrip("/")
+]
+if allow_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allow_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
 
 
 @app.exception_handler(Exception)

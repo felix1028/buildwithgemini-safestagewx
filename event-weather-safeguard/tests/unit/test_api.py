@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import importlib
 import logging
 from types import SimpleNamespace
 
@@ -96,6 +97,8 @@ def test_health_security_headers_and_docs_disabled(client, monkeypatch):
     assert res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert "camera=()" in res.headers["permissions-policy"]
     csp = res.headers["content-security-policy"]
+    assert "connect-src 'self' https://safestagewx.onrender.com;" in csp
+    assert "*" not in csp
     assert "frame-ancestors 'self';" in csp
     assert "huggingface.co" not in csp
     assert "frame-src https://www.rainviewer.com https://www.openstreetmap.org" in csp
@@ -478,3 +481,160 @@ def test_afd_and_hwo_endpoints_and_error_sanitization(client, monkeypatch):
     assert hwo.status_code == 200
     assert hwo.json()["has_hwo"] is True
     assert hwo.json()["cwa"] == "CHS"
+
+
+def test_cors_allowed_origin_preflight_untrusted_and_health(monkeypatch):
+    try:
+        with monkeypatch.context() as mp:
+            mp.setenv("ALLOW_ORIGINS", "https://felix1028.github.io")
+            mp.delenv("GEMINI_API_KEY", raising=False)
+            mp.delenv("GOOGLE_API_KEY", raising=False)
+            mp.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+            importlib.reload(fast_api_app)
+            mp.setattr(fast_api_app, "API_RATE_LIMIT_PER_MINUTE", 1)
+
+            with TestClient(fast_api_app.app) as cors_client:
+                # Allowed origin on GET /health gets exact ACAO header, no credentials, never rate-limited
+                for _ in range(3):
+                    health_res = cors_client.get(
+                        "/health",
+                        headers={"Origin": "https://felix1028.github.io"},
+                    )
+                    assert health_res.status_code == 200
+                    assert health_res.json()["status"] == "ok"
+                    assert (
+                        health_res.headers.get("access-control-allow-origin")
+                        == "https://felix1028.github.io"
+                    )
+                    assert (
+                        health_res.headers.get("access-control-allow-credentials")
+                        != "true"
+                    )
+                    assert (
+                        "connect-src 'self' https://safestagewx.onrender.com;"
+                        in health_res.headers["content-security-policy"]
+                    )
+
+                # Untrusted origin does NOT receive access-control-allow-origin
+                evil_res = cors_client.get(
+                    "/health",
+                    headers={"Origin": "https://evil.example"},
+                )
+                assert evil_res.status_code == 200
+                assert "access-control-allow-origin" not in evil_res.headers
+
+                # OPTIONS /chat preflight succeeds for allowed origin
+                preflight = cors_client.options(
+                    "/chat",
+                    headers={
+                        "Origin": "https://felix1028.github.io",
+                        "Access-Control-Request-Method": "POST",
+                        "Access-Control-Request-Headers": "Content-Type",
+                    },
+                )
+                assert preflight.status_code == 200
+                assert (
+                    preflight.headers.get("access-control-allow-origin")
+                    == "https://felix1028.github.io"
+                )
+                assert (
+                    preflight.headers.get("access-control-allow-credentials") != "true"
+                )
+                allowed_methods = {
+                    m.strip()
+                    for m in preflight.headers.get(
+                        "access-control-allow-methods", ""
+                    ).split(",")
+                }
+                assert {"GET", "POST", "OPTIONS"}.issubset(allowed_methods)
+                assert "Content-Type" in preflight.headers.get(
+                    "access-control-allow-headers", ""
+                )
+
+                # OPTIONS /chat preflight rejected for untrusted origin
+                evil_preflight = cors_client.options(
+                    "/chat",
+                    headers={
+                        "Origin": "https://evil.example",
+                        "Access-Control-Request-Method": "POST",
+                        "Access-Control-Request-Headers": "Content-Type",
+                    },
+                )
+                assert evil_preflight.status_code == 400
+                assert "access-control-allow-origin" not in evil_preflight.headers
+
+                # POST /chat with allowed origin returns CORS header without credentials
+                chat_res = cors_client.post(
+                    "/chat",
+                    json={"message": "Check Austin", "user_id": "valid-user-1234"},
+                    headers={"Origin": "https://felix1028.github.io"},
+                )
+                assert chat_res.status_code == 200
+                assert (
+                    chat_res.headers.get("access-control-allow-origin")
+                    == "https://felix1028.github.io"
+                )
+                assert (
+                    chat_res.headers.get("access-control-allow-credentials") != "true"
+                )
+    finally:
+        importlib.reload(fast_api_app)
+
+
+def test_cors_default_origin_and_explicit_empty_disable(monkeypatch):
+    try:
+        # Unset ALLOW_ORIGINS defaults to https://felix1028.github.io
+        with monkeypatch.context() as mp:
+            mp.delenv("ALLOW_ORIGINS", raising=False)
+            importlib.reload(fast_api_app)
+
+            with TestClient(fast_api_app.app) as default_client:
+                allowed = default_client.get(
+                    "/health",
+                    headers={"Origin": "https://felix1028.github.io"},
+                )
+                assert allowed.status_code == 200
+                assert (
+                    allowed.headers.get("access-control-allow-origin")
+                    == "https://felix1028.github.io"
+                )
+                assert allowed.headers.get("access-control-allow-credentials") != "true"
+
+                untrusted = default_client.get(
+                    "/health",
+                    headers={"Origin": "https://evil.example"},
+                )
+                assert untrusted.status_code == 200
+                assert "access-control-allow-origin" not in untrusted.headers
+
+        # Explicit ALLOW_ORIGINS="" disables CORS completely
+        with monkeypatch.context() as mp:
+            mp.setenv("ALLOW_ORIGINS", "")
+            importlib.reload(fast_api_app)
+
+            with TestClient(fast_api_app.app) as disabled_client:
+                res = disabled_client.get(
+                    "/health",
+                    headers={"Origin": "https://felix1028.github.io"},
+                )
+                assert res.status_code == 200
+                assert "access-control-allow-origin" not in res.headers
+    finally:
+        importlib.reload(fast_api_app)
+
+
+def test_cors_never_permits_wildcard_with_credentials(monkeypatch):
+    try:
+        with monkeypatch.context() as mp:
+            mp.setenv("ALLOW_ORIGINS", "*")
+            importlib.reload(fast_api_app)
+
+            with TestClient(fast_api_app.app) as cors_client:
+                res = cors_client.get(
+                    "/health",
+                    headers={"Origin": "https://felix1028.github.io"},
+                )
+                assert res.status_code == 200
+                assert res.headers.get("access-control-allow-credentials") != "true"
+    finally:
+        importlib.reload(fast_api_app)

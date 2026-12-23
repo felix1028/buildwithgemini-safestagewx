@@ -48,16 +48,62 @@
 
   /* Mobile Top App Bar */
   header {
-    height: var(--header-height);
+    min-height: var(--header-height);
     background: #0f172a;
     color: #ffffff;
-    padding: 0 1rem;
+    padding: 0.35rem 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     z-index: 20;
     flex-shrink: 0;
+  }
+
+  .backend-status-pill {
+    display: none;
+    align-items: center;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: opacity 0.35s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .backend-status-pill.visible {
+    display: inline-flex;
+    opacity: 1;
+  }
+
+  .backend-status-pill.fading {
+    display: inline-flex;
+    opacity: 0;
+  }
+
+  .backend-status-pill.waking {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+
+  .backend-status-pill.live {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #6ee7b7;
+  }
+
+  .backend-status-pill.offline {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fecaca;
   }
 
   .brand {
@@ -473,10 +519,11 @@
 <body>
 
 <header>
-  <div class="brand" style="display: flex; align-items: center; gap: 0.4rem;">
+  <div class="brand" style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
     <span class="material-symbols-outlined icon">bolt</span>
     <span>SafeStageWX</span>
     <span style="font-size: 1.05rem; line-height: 1;" title="United States Weather Service Coverage">🇺🇸</span>
+    <span id="backend-status-pill" class="backend-status-pill" role="status" aria-live="polite"></span>
   </div>
   <div style="display: flex; align-items: center; gap: 0.5rem;">
     <button onclick="exportSafetyReport()" style="background: #0284c7; border: 1px solid #0369a1; color: white; padding: 5px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; box-shadow: 0 2px 6px rgba(2,132,199,0.3);">
@@ -1139,6 +1186,144 @@
 </div>
 
 <script>
+  const _host = window.location.hostname;
+  const API_BASE = (_host === 'safestagewx.onrender.com' || _host === 'localhost' || _host === '127.0.0.1')
+    ? ''
+    : 'https://safestagewx.onrender.com';
+
+  let backendReady = false;
+  let warmUpSettled = false;
+  let warmUpPromise = null;
+  let _warmUpPillFadeTimer = null;
+  let _warmUpPillHideTimer = null;
+
+  function setBackendStatusPill(state, text) {
+    const pill = document.getElementById('backend-status-pill');
+    if (!pill) return;
+    if (_warmUpPillFadeTimer) { clearTimeout(_warmUpPillFadeTimer); _warmUpPillFadeTimer = null; }
+    if (_warmUpPillHideTimer) { clearTimeout(_warmUpPillHideTimer); _warmUpPillHideTimer = null; }
+
+    if (state === 'hidden') {
+      pill.className = 'backend-status-pill';
+      pill.textContent = '';
+      return;
+    }
+
+    pill.textContent = text || '';
+    if (state === 'live') {
+      pill.className = 'backend-status-pill visible live';
+      _warmUpPillFadeTimer = setTimeout(() => {
+        pill.className = 'backend-status-pill fading live';
+        _warmUpPillHideTimer = setTimeout(() => {
+          pill.className = 'backend-status-pill';
+          pill.textContent = '';
+        }, 380);
+      }, 2500);
+    } else if (state === 'waking') {
+      pill.className = 'backend-status-pill visible waking';
+    } else if (state === 'offline') {
+      pill.className = 'backend-status-pill visible offline';
+    }
+  }
+
+  async function warmUpBackend() {
+    if (backendReady) {
+      warmUpSettled = true;
+      return true;
+    }
+
+    warmUpSettled = false;
+    const totalTimeoutMs = 65000;
+    const maxAttempts = 2;
+    const deadline = Date.now() + totalTimeoutMs;
+    let pillShown = false;
+
+    const showWakingPill = () => {
+      if (!pillShown && !backendReady) {
+        pillShown = true;
+        setBackendStatusPill('waking', '⏳ Waking weather & AI server (~30s on free tier)…');
+      }
+    };
+
+    const wakingTimer = setTimeout(showWakingPill, 1500);
+
+    try {
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) break;
+
+        const attemptTimeout = attempt === 1 ? Math.min(remaining, 38000) : remaining;
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const abortTimer = controller ? setTimeout(() => controller.abort(), attemptTimeout) : null;
+
+        try {
+          const fetchOpts = { method: 'GET', cache: 'no-store' };
+          if (controller) fetchOpts.signal = controller.signal;
+          const res = await fetch(`${API_BASE}/health`, fetchOpts);
+          if (abortTimer) clearTimeout(abortTimer);
+
+          if (res.ok) {
+            clearTimeout(wakingTimer);
+            backendReady = true;
+            warmUpSettled = true;
+            if (pillShown) {
+              setBackendStatusPill('live', '● Live');
+            } else {
+              setBackendStatusPill('hidden', '');
+            }
+            return true;
+          }
+          showWakingPill();
+        } catch (err) {
+          if (abortTimer) clearTimeout(abortTimer);
+          showWakingPill();
+        }
+
+        if (attempt < maxAttempts) {
+          const left = deadline - Date.now();
+          if (left > 3000) {
+            await new Promise(resolve => setTimeout(resolve, Math.min(2500, left - 1000)));
+          }
+        }
+      }
+
+      clearTimeout(wakingTimer);
+      warmUpSettled = true;
+      if (pillShown) {
+        setBackendStatusPill('offline', '⚠️ Weather server unavailable');
+      }
+      return false;
+    } finally {
+      clearTimeout(wakingTimer);
+      warmUpSettled = true;
+    }
+  }
+
+  async function fetchWithWarmUpRetry(url, options) {
+    const wasWarming = !backendReady && warmUpPromise && !warmUpSettled;
+    try {
+      const res = await fetch(url, options);
+      if (res.ok) {
+        if (!backendReady && warmUpSettled) {
+          backendReady = true;
+          setBackendStatusPill('live', '● Live');
+        }
+        return res;
+      }
+      if ((res.status === 502 || res.status === 503) && wasWarming) {
+        await warmUpPromise;
+        return await fetch(url, options);
+      }
+      return res;
+    } catch (err) {
+      if (wasWarming || (!backendReady && warmUpPromise && !warmUpSettled)) {
+        await warmUpPromise;
+        return await fetch(url, options);
+      }
+      throw err;
+    }
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -1438,7 +1623,7 @@ Please import and acknowledge these parameters for future decision making and ev
     const ctaEl = document.getElementById('afd-cta-takeaway');
 
     try {
-      const res = await fetch(`/api/afd?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
+      const res = await fetchWithWarmUpRetry(`${API_BASE}/api/afd?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
@@ -1539,7 +1724,7 @@ Please import and acknowledge these parameters for future decision making and ev
     const linkEl = document.getElementById('hwo-web-link');
 
     try {
-      const res = await fetch(`/api/hwo?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
+      const res = await fetchWithWarmUpRetry(`${API_BASE}/api/hwo?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
@@ -2265,7 +2450,10 @@ Please import and acknowledge these parameters for future decision making and ev
     // Backend /api/geocode endpoint - Restrict to US locations covered by NWS
     let geoData = null;
     try {
-      const geoRes = await fetch('/api/geocode?q=' + encodeURIComponent(address));
+      if (!backendReady && warmUpPromise && !warmUpSettled) {
+        btn.textContent = '⏳ Waking weather server (~30s)…';
+      }
+      const geoRes = await fetchWithWarmUpRetry(`${API_BASE}/api/geocode?q=` + encodeURIComponent(address));
       if (geoRes.ok) {
         geoData = await geoRes.json();
       }
@@ -2413,7 +2601,7 @@ Please import and acknowledge these parameters for future decision making and ev
     }
 
     try {
-      const res = await fetch(`/api/climatology?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&target_date=${encodeURIComponent(dateInput)}&location=${encodeURIComponent(address || "")}&attendees=${guests}`);
+      const res = await fetchWithWarmUpRetry(`${API_BASE}/api/climatology?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&target_date=${encodeURIComponent(dateInput)}&location=${encodeURIComponent(address || "")}&attendees=${guests}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       if (!json || json.status !== "success" || !json.data) return;
@@ -2713,7 +2901,7 @@ Please import and acknowledge these parameters for future decision making and ev
     const mdStatus = document.getElementById("md-status");
 
     try {
-      const res = await fetch(`/api/current-threat?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&event_date=${encodeURIComponent(dateStr)}`);
+      const res = await fetchWithWarmUpRetry(`${API_BASE}/api/current-threat?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&event_date=${encodeURIComponent(dateStr)}`);
       let data = null;
       try {
         data = await res.json();
@@ -2835,7 +3023,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
     if (!Number.isFinite(currentLat) || !Number.isFinite(currentLon) || (isDefaultSavannahCoords && !isSavannahAddress)) {
       try {
-        const geoRes = await fetch('/api/geocode?q=' + encodeURIComponent(address));
+        const geoRes = await fetchWithWarmUpRetry(`${API_BASE}/api/geocode?q=` + encodeURIComponent(address));
         if (geoRes.ok) {
           const geoData = await geoRes.json();
           const pLat = Number(geoData?.lat);
@@ -2898,6 +3086,7 @@ Please import and acknowledge these parameters for future decision making and ev
 
   // Auto-load saved event or show onboarding modal on first visit
   window.addEventListener('DOMContentLoaded', async () => {
+    warmUpPromise = warmUpBackend();
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
     const dateInput = document.getElementById('setup-date');
@@ -2946,14 +3135,30 @@ Please import and acknowledge these parameters for future decision making and ev
     inputEl.value = '';
     appendMsg(text, 'user');
 
-    const agentMsgEl = appendMsg('<em>SafeStageWX is processing...</em>', 'agent');
+    const isWaking = !backendReady && warmUpPromise && !warmUpSettled;
+    const statusEm = document.createElement('em');
+    statusEm.textContent = isWaking ? 'Waking up AI server…' : 'SafeStageWX is processing...';
+    const agentMsgEl = appendMsg(statusEm, 'agent');
 
     try {
-      const res = await fetch('/chat', {
+      if (!backendReady && warmUpPromise) {
+        if (!warmUpSettled) {
+          statusEm.textContent = 'Waking up AI server…';
+        }
+        await warmUpPromise;
+        statusEm.textContent = 'SafeStageWX is processing...';
+      }
+
+      const res = await fetch(`${API_BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, user_id: getSessionUserId() })
       });
+
+      if (res.ok && !backendReady && warmUpSettled) {
+        backendReady = true;
+        setBackendStatusPill('live', '● Live');
+      }
 
       if (!res.ok) {
         let serverDetail = '';

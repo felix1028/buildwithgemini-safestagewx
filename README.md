@@ -2,6 +2,9 @@
 
 > **A zero-cost, mobile-responsive event safety platform and AI assistant that protects U.S. outdoor events (concerts, festivals, athletic events) by combining live NOAA/NWS warning polygons, SPC mesoscale discussions, 15-year Open-Meteo climatology, interactive weather radar, automated evacuation decision math, and a Google ADK + Gemini AI Safety Assistant.**
 >
+> 🌐 **Live App (Instant-Load GitHub Pages UI):** [https://felix1028.github.io/buildwithgemini-safestagewx/](https://felix1028.github.io/buildwithgemini-safestagewx/)  
+> ⚙️ **Live Backend API & Direct UI (Render Free Tier):** [https://safestagewx.onrender.com](https://safestagewx.onrender.com)
+>
 > 🇺🇸 **United States & National Weather Service (NWS) Scope**: SafeStageWX is built for outdoor venues across the 50 U.S. states and U.S. territories supported by NOAA National Weather Service Weather Forecast Offices (WFOs).
 
 ---
@@ -34,17 +37,18 @@ Outdoor venue operators, event directors, and emergency managers face severe wea
 
 ## 🧱 Zero-Cost Architecture ($0/month)
 
-SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-bookworm`, non-root UID `1000`, port `10000`, tuned for 512 MB RAM) with **no Google Cloud billing or Vertex AI required**:
+SafeStageWX pairs an **instant-load GitHub Pages frontend** (`https://felix1028.github.io/buildwithgemini-safestagewx/`) with a single hardened **Render Free Web Service** Docker container (`https://safestagewx.onrender.com`, `python:3.11.11-slim-bookworm`, non-root UID `1000`, port `10000`, tuned for 512 MB RAM) with **no Google Cloud billing or Vertex AI required**. When opened on GitHub Pages, the UI renders immediately and triggers an automatic background `GET /health` warm-up against Render so the backend wakes seamlessly while offline-capable safety tools remain interactive.
 
 | Component | Technology & Purpose |
 |---|---|
-| 🚀 **Backend & UI Server** | Single **FastAPI + Uvicorn** container (`event-weather-safeguard/app/fast_api_app.py`) serving both the REST API and the glassmorphism web UI (`frontend/static/index.html`). |
+| ⚡ **Instant-Load Frontend** | **GitHub Pages** (`https://felix1028.github.io/buildwithgemini-safestagewx/`) deployed via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) serving `frontend/static/index.html` with automatic background `/health` warm-up. |
+| 🚀 **Backend API & Direct UI** | **FastAPI + Uvicorn** container (`event-weather-safeguard/app/fast_api_app.py`) hosted live on **Render Free Web Service** (`https://safestagewx.onrender.com`) with strict CORS (`ALLOW_ORIGINS=https://felix1028.github.io`) and same-origin UI fallback. |
 | 🤖 **AI Agent Runtime** | **Google Agent Development Kit (ADK)** connected directly to the **Google AI Studio** free tier (`GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`). |
 | 🌦️ **Live Weather & Hazards** | Free public **NOAA / NWS API** (`api.weather.gov` alerts, point forecasts, AFD, HWO) and **NOAA SPC** Mesoscale Discussions (`spc.noaa.gov`). |
 | 📊 **Climatology & ENSO** | Free **Open-Meteo Historical Archive API** (15-year empirical climate baselines), **Open-Meteo Geocoding**, and **NOAA CPC ENSO** status feeds. |
 | 🗺️ **Radar & Maps** | Embedded **RainViewer** live radar overlay and **OpenStreetMap** venue reference map. |
 | 🗄️ **Storage** | Local ephemeral **SQLite** (`/home/user/data/safestagewx_events.db`) for saved event safeguards plus browser `localStorage` for client preferences. |
-| 🐳 **Free Hosting** | **Render Free Web Service (Docker, $0/month, 512 MB RAM)** via [`render.yaml`](render.yaml) — see [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md). |
+| 🐳 **Free Hosting** | **GitHub Pages + Render Free Web Service (Docker, $0/month, 512 MB RAM)** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) and [`render.yaml`](render.yaml) — see [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md). |
 
 ---
 
@@ -77,7 +81,10 @@ SafeStageWX runs as a single hardened Docker container (`python:3.11.11-slim-boo
 
 ## 🚀 Quick Start & Free Deployment
 
-- 🚀 **One-Click Deploy Free on Render ($0/month)**: [Deploy to Render](https://render.com/deploy?repo=https://github.com/felix1028/buildwithgemini-safestagewx) — full instructions in [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md).
+- ⚡ **Live Instant-Load Frontend (GitHub Pages)**: [https://felix1028.github.io/buildwithgemini-safestagewx/](https://felix1028.github.io/buildwithgemini-safestagewx/) — loads immediately with automatic background `/health` warm-up of the Render backend.
+- ⚙️ **Live Backend API & Direct UI (Render Free Tier)**: [https://safestagewx.onrender.com](https://safestagewx.onrender.com)
+- 🌐 **2-Click GitHub Pages Activation**: In your GitHub repo, go to **Repo Settings → Pages → Source: GitHub Actions**; [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) deploys `event-weather-safeguard/frontend/static` automatically on pushes to `main`.
+- 🚀 **One-Click Deploy Free on Render ($0/month)**: [Deploy to Render](https://render.com/deploy?repo=https://github.com/felix1028/buildwithgemini-safestagewx) — full Render + GitHub Pages guide in [DEPLOY_FREE_RENDER.md](DEPLOY_FREE_RENDER.md).
 - 💻 **Run Locally**:
   ```bash
   cd event-weather-safeguard
